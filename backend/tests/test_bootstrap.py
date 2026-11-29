@@ -5,6 +5,9 @@ from __future__ import annotations
 import importlib.util
 from pathlib import Path
 
+import pytest
+from botocore.exceptions import ClientError
+
 _BOOTSTRAP_PATH = Path(__file__).resolve().parents[1] / "docker" / "bootstrap.py"
 _spec = importlib.util.spec_from_file_location("stocklens_bootstrap", _BOOTSTRAP_PATH)
 assert _spec and _spec.loader
@@ -74,3 +77,38 @@ def test_bootstrap_legacy_layout(monkeypatch, tmp_path) -> None:
     assert (tmp_path / "model_seed0.pt").exists()
     assert not (tmp_path / "current").exists()
     assert s3.downloaded == ["champion/model.pt", "champion/model_seed0.pt"]
+
+
+class _ErrorS3:
+    def __init__(self, code: str) -> None:
+        self.code = code
+
+    def get_object(self, Bucket: str, Key: str):  # noqa: N803
+        raise ClientError({"Error": {"Code": self.code}}, "GetObject")
+
+
+def test_bootstrap_pointer_denied_fails_in_production(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("CHAMPION_S3_URI", "s3://bucket/champion/")
+    monkeypatch.setenv("MODEL_ARTIFACT_DIR", str(tmp_path))
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setattr(bootstrap.boto3, "client", lambda *a, **k: _ErrorS3("AccessDenied"))
+    with pytest.raises(SystemExit) as exc:
+        bootstrap.main()
+    assert exc.value.code == 1
+
+
+def test_bootstrap_missing_pointer_still_uses_legacy_in_production(monkeypatch, tmp_path) -> None:
+    class _Legacy(_ErrorS3):
+        def list_objects_v2(self, Bucket: str, Prefix: str):  # noqa: N803
+            return {"Contents": [{"Key": "champion/model.pt"}]}
+
+        def download_file(self, bucket: str, key: str, filename: str) -> None:
+            Path(filename).parent.mkdir(parents=True, exist_ok=True)
+            Path(filename).write_bytes(b"x")
+
+    monkeypatch.setenv("CHAMPION_S3_URI", "s3://bucket/champion/")
+    monkeypatch.setenv("MODEL_ARTIFACT_DIR", str(tmp_path))
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setattr(bootstrap.boto3, "client", lambda *a, **k: _Legacy("NoSuchKey"))
+    bootstrap.main()
+    assert (tmp_path / "model.pt").exists()
