@@ -197,3 +197,13 @@ The 55-PR ledger above was superseded by area batches. All CRITICAL findings are
 Still open: ML-H4 ensemble registration, ML-M8 atomic publish, HPO/memory items, INF-H1 (needs a state migration), INF-M15/M25, BE-M8 per-socket cap, BE-M23 OCR passes, BE-L37/L39, FE-L49/L52.
 
 Working rule from 2026-11-21: floor of 40 GitHub contributions per day, then stop at the merged PR that crosses it. PRs are area batches with atomic commits.
+
+## Post-review maintenance
+
+The day ledger above is historical. The live remainder is in
+`docs/REMEDIATION-STATUS.md`; every merged batch is in
+`docs/REMEDIATION-LOG.md`.
+
+Only three items remain: the INF-H1 state/name decision (runbook:
+`docs/runbooks/INF-H1-state-migration.md`), INF-H3 (blocked on a domain/ACM
+certificate), and the TypeScript 7 / Expo 58 majors when they are supported.

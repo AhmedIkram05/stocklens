@@ -37,5 +37,13 @@ cd backend && uv run pytest -q          # DB-backed; needs Postgres/Redis
 cd backend && uv run pytest tests/ml -q --noconftest
 cd frontend && npx tsc --noEmit && npm test -- --runInBand
 terraform -chdir=terraform fmt -check -recursive
-terraform/scripts/check-state-names.sh
+npx expo install --check
+shellcheck terraform/scripts/*.sh airflow/scripts/*.sh backend/ml/build-and-push.sh
+make check-state-names          # needs AWS creds + initialised terraform backend
 ```
+
+## Maintenance cadence
+
+- Monthly: `npm outdated` and `uv lock --upgrade --dry-run`; take patch/minor only.
+- Quarterly: `make check-state-names` before any `environment` change.
+- On every deploy: CI shellcheck, `terraform validate`, and Expo dependency check.

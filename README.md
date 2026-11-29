@@ -279,6 +279,8 @@ Backend API: `http://localhost:8000` (docs at `/docs`) · MLflow: `http://localh
 cd backend && uv run pytest -n auto --cov=src          # 74 files · 1,573 tests, 90% line gate
 cd frontend && npm test -- --watchAll=false --coverage  # 82 files · 844+ assertions, 3 coverage gates
 cd backend/ml/features-engine && cargo test && cargo clippy -- -D warnings
+npx expo install --check                               # SDK 54 dependency matrix
+shellcheck terraform/scripts/*.sh airflow/scripts/*.sh backend/ml/build-and-push.sh
 ```
 
 ### MCP - try it yourself (Inspector + Claude Desktop)
