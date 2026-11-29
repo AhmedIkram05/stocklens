@@ -66,7 +66,9 @@ The review itself is the findings register; this is what actually shipped.
 
 ## What remains
 
-| Item     | State                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------- |
-| INF-H1   | Deferred to a maintenance window: production state holds `environment=dev` resources, including RDS. |
-| LOW tail | Remaining codegen major versions and minor hygiene; see the review's LOW sections.                   |
+| Item           | State                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| INF-H1         | Deferred to a maintenance window: production state holds `environment=dev` resources, including RDS. |
+| LOW tail       | Remaining codegen major versions and minor hygiene; see the review's LOW sections.                   |
+| INF-H1 runbook | 2026-11-29                                                                                           | Script + corrected runbook | `terraform/scripts/check-state-names.sh`; `state mv` cannot change an identifier, so the runbook now documents pinning vs recreate/import. |
+| Status refresh | 2026-11-29                                                                                           | Docs                       | ML-H4/M8/M1/M10 and INF-M25/M15 marked closed; only INF-H1, INF-H3 and the SDK-migration LOW remain.                                       |
