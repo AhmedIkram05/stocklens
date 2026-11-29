@@ -51,11 +51,10 @@ function isTokenExpired(token: string): boolean {
  * Multiple concurrent requests that encounter a 401 will all await the same
  * promise, ensuring only one refresh call reaches the server.
  */
-let refreshPromise: Promise<boolean> | null = null;
+type RefreshResult = { ok: boolean; reason?: 'network' | 'auth' };
+let refreshPromise: Promise<RefreshResult> | null = null;
 // Any token write (login/logout) invalidates refreshes that started earlier.
 let refreshEpoch = 0;
-// Distinguishes "server rejected the refresh" from "network unreachable".
-let refreshNetworkError = false;
 
 /**
  * Start (or join) the in-flight token refresh.
@@ -66,13 +65,13 @@ let refreshNetworkError = false;
  * late 401 start a second refresh with the just-rotated token, whose failure
  * branch deleted the fresh tokens (forced logout on a burst of 401s).
  */
-function refreshFailureError(): Error {
-  return refreshNetworkError
+function refreshFailureError(result: RefreshResult): Error {
+  return result.reason === 'network'
     ? new ApiError(0, 'Network unavailable')
     : new ApiAuthError('Session expired');
 }
 
-function beginRefresh(): Promise<boolean> {
+function beginRefresh(): Promise<RefreshResult> {
   if (!refreshPromise) {
     const epoch = refreshEpoch;
     refreshPromise = refreshTokens(epoch).finally(() => {
@@ -82,11 +81,10 @@ function beginRefresh(): Promise<boolean> {
   return refreshPromise;
 }
 
-async function refreshTokens(epoch: number): Promise<boolean> {
-  refreshNetworkError = false;
+async function refreshTokens(epoch: number): Promise<RefreshResult> {
   try {
     const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-    if (!refreshToken) return false;
+    if (!refreshToken) return { ok: false, reason: 'auth' };
 
     const response = await fetchWithTimeout(`${API_BASE_URL}/auth/refresh`, {
       method: 'POST',
@@ -98,24 +96,22 @@ async function refreshTokens(epoch: number): Promise<boolean> {
       // Only a definitive rejection ends the session. 5xx/429/captive-portal
       // responses are transient, like a network failure.
       if (![400, 401, 403].includes(response.status)) {
-        refreshNetworkError = true;
-        return false;
+        return { ok: false, reason: 'network' };
       }
       if (epoch === refreshEpoch) {
         await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
         await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
       }
-      return false;
+      return { ok: false, reason: 'auth' };
     }
 
     const data = await response.json();
-    if (epoch !== refreshEpoch) return false;
+    if (epoch !== refreshEpoch) return { ok: false, reason: 'auth' };
     await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, data.access_token);
     await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, data.refresh_token);
-    return true;
+    return { ok: true };
   } catch {
-    refreshNetworkError = true;
-    return false;
+    return { ok: false, reason: 'network' };
   }
 }
 
@@ -235,12 +231,10 @@ export async function api<T = unknown>(endpoint: string, options: ApiOptions = {
       // Deduplicate concurrent refresh attempts
       const refreshed = await beginRefresh();
 
-      if (refreshed) {
+      if (refreshed.ok) {
         accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-      } else if (refreshNetworkError) {
-        throw new ApiError(0, 'Network unavailable');
       } else {
-        throw refreshFailureError();
+        throw refreshFailureError(refreshed);
       }
     }
 
@@ -260,7 +254,7 @@ export async function api<T = unknown>(endpoint: string, options: ApiOptions = {
   if (response.status === 401 && !skipAuth) {
     const refreshed = await beginRefresh();
 
-    if (refreshed) {
+    if (refreshed.ok) {
       const newToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
       requestHeaders['Authorization'] = `Bearer ${newToken}`;
 
@@ -278,7 +272,7 @@ export async function api<T = unknown>(endpoint: string, options: ApiOptions = {
       return retryResponse.status === 204 ? (undefined as unknown as T) : retryResponse.json();
     }
 
-    throw refreshFailureError();
+    throw refreshFailureError(refreshed);
   }
 
   // ── Error handling ──
@@ -329,10 +323,10 @@ export const apiService = {
       let accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
       if (accessToken && isTokenExpired(accessToken)) {
         const refreshed = await beginRefresh();
-        if (refreshed) {
+        if (refreshed.ok) {
           accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
         } else {
-          throw refreshFailureError();
+          throw refreshFailureError(refreshed);
         }
       }
       if (accessToken) {
@@ -350,7 +344,7 @@ export const apiService = {
     if (response.status === 401 && !options?.skipAuth) {
       const refreshed = await beginRefresh();
 
-      if (refreshed) {
+      if (refreshed.ok) {
         const newToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
         headers['Authorization'] = `Bearer ${newToken}`;
 
@@ -368,7 +362,7 @@ export const apiService = {
         return retryResponse.status === 204 ? (undefined as unknown as T) : retryResponse.json();
       }
 
-      throw refreshFailureError();
+      throw refreshFailureError(refreshed);
     }
 
     if (!response.ok) {
@@ -392,7 +386,7 @@ export const apiService = {
     let accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
     if (accessToken && isTokenExpired(accessToken)) {
       const refreshed = await beginRefresh();
-      if (refreshed) {
+      if (refreshed.ok) {
         accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
       } else {
         return null;
