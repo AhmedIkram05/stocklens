@@ -127,6 +127,17 @@ describe('api()', () => {
     expect(await SecureStore.getItemAsync(REFRESH_TOKEN_KEY)).toBe('refresh-token-val');
   });
 
+  it('treats a 5xx refresh as transient and keeps tokens', async () => {
+    setExpiredToken();
+    setRefreshToken();
+    fetchMock.mockResponseOnce('', { status: 503 });
+
+    const err = await api('/me').catch((e) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err).not.toBeInstanceOf(ApiAuthError);
+    expect(await SecureStore.getItemAsync(REFRESH_TOKEN_KEY)).toBe('refresh-token-val');
+  });
+
   it('throws ApiAuthError when pre-emptive refresh fails', async () => {
     setExpiredToken();
     SecureStore.setItemAsync(REFRESH_TOKEN_KEY, ''); // no refresh token
