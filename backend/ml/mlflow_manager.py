@@ -33,6 +33,10 @@ from ml.model import GlobalLSTM
 
 logger = logging.getLogger(__name__)
 
+# Current + two previous versions stay on disk so a reader that resolved the
+# pointer just before a flip can still load its members.
+_KEEP_VERSION_DIRS = 3
+
 
 class MLflowManager:
     """Manages MLflow runs and model registry operations."""
@@ -291,12 +295,19 @@ class MLflowManager:
                     ensemble_size=len(seed_models),
                 )
             code_dir = Path(__file__).resolve().parent
+            # Ship only the importable package; copying the whole ml/ tree
+            # pulls in Dockerfiles, caches and tests.
+            code_root = Path(tmp) / "code_pkg"
+            code_pkg = code_root / "ml"
+            code_pkg.mkdir(parents=True)
+            for name in ("__init__.py", "ensemble_model.py", "model.py"):
+                shutil.copy2(code_dir / name, code_pkg / name)
             info = mlflow.pyfunc.log_model(
                 name=artifact_path,
                 python_model=GlobalLSTMEnsemble(member_count=len(seed_models)),
                 artifacts={"members": str(members_dir)},
                 registered_model_name=registered_model_name,
-                code_paths=[str(code_dir)],
+                code_paths=[str(code_root)],
             )
         version = self._registered_version(info, registered_model_name)
         run_id = self.active_run.info.run_id if self.active_run else "unknown"
@@ -527,9 +538,13 @@ class MLflowManager:
         pointer_tmp = base_dir / ".current.tmp"
         pointer_tmp.write_text(version)
         os.replace(pointer_tmp, base_dir / "current")
-        for old in (base_dir / "versions").iterdir():
-            if old.is_dir() and old.name != version:
-                shutil.rmtree(old, ignore_errors=True)
+        version_dirs = sorted(
+            (p for p in (base_dir / "versions").iterdir() if p.is_dir()),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+        for old in version_dirs[_KEEP_VERSION_DIRS:]:
+            shutil.rmtree(old, ignore_errors=True)
         for legacy in base_dir.glob("model*.pt"):
             legacy.unlink()
 
