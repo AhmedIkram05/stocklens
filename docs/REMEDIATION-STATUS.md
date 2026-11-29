@@ -1,29 +1,34 @@
-# Remediation status — 2026-11-27
+# Remediation status — 2026-11-29
 
-All CRITICAL findings from `docs/CODE-REVIEW-2026-11-16.md` are closed.
+All CRITICAL and HIGH findings from `docs/CODE-REVIEW-2026-11-16.md` are closed
+or explicitly blocked by an external dependency.
 
 ## Open
 
-| Item   | Type      | Why it is still open                                                                                                                                    |
-| ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| INF-H1 | HIGH, ops | Production state holds `environment=dev` resources including RDS. Needs the state-move maintenance window in `docs/runbooks/INF-H1-state-migration.md`. |
-
-| ML-H4 (ensemble half) | HIGH, design | Registry version is the seed-0 reference; serving blends five. Needs an ensemble artifact design. |
-| ML-M8 | MEDIUM, design | S3 publish is per-object; atomic cutover needs a pointer/tar-only layout. |
-| ML-M1 | MEDIUM, perf | HPO rebuilds the dataset per threshold candidate. |
-| ML-M10 | MEDIUM, perf | Array fill is in place; the Record/list materialisation remains. |
-| 12 unnumbered LOW bullets | LOW | Environment/CI hygiene; see the review's LOW tables. |
+| Item     | Type      | Why it is still open                                                                                                          |
+| -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| INF-H1   | HIGH, ops | Production state holds `environment=dev` names, including RDS. Choose an option in `docs/runbooks/INF-H1-state-migration.md`. |
+| INF-H3   | HIGH, ext | No domain/ACM certificate. The `enable_https` path is gated and ready.                                                        |
+| LOW tail | LOW, deps | TypeScript 7 and Expo 58 are majors that require an SDK migration; codegen plugins track their own release line.              |
 
 ## Deferred by decision
 
-- INF-H3 (TLS): blocked on a domain/ACM certificate; the `enable_https` path is gated.
-- History rewrite for the leaked credentials: values were rotated; rewriting 1,359 SHAs would break forks/PRs for no security gain.
+- History rewrite for the leaked credentials: values were rotated; rewriting
+  1,359 SHAs would break forks/PRs for no security gain.
+
+## Closed since the last status update
+
+- ML-H4: the registry champion is the full 5-seed PyFunc, not the seed-0 member.
+- ML-M8: versioned champion publish with a pointer written last; S3 tar unchanged.
+- ML-M1: HPO reuses the featurised base and recomputes only labels.
+- ML-M10: OHLCV rows stream through a cursor; no Record/list materialisation.
+- ML-M25: private networking is code-ready behind `enable_private_networking`.
+- INF-M15: persistent MCP RS256 key in Secrets Manager.
 
 ## Verification
 
-CI runs the backend, frontend, Rust, Docker, Airflow, IaC, secret, and CodeQL checks on every PR; each batch above merged only on 15/15 green.
-
-INF-M25 is code-ready behind `enable_private_networking` (default false). Enabling it in production is a deploy-time decision; Bedrock, Yahoo Finance and LangSmith still need NAT/egress or per-service endpoints.
+CI runs backend, frontend, Rust, Docker, Airflow, IaC, secret and CodeQL checks
+on every PR. Each batch merged only on 15/15 green.
 
 ## Reproduce the checks locally
 
@@ -32,4 +37,5 @@ cd backend && uv run pytest -q          # DB-backed; needs Postgres/Redis
 cd backend && uv run pytest tests/ml -q --noconftest
 cd frontend && npx tsc --noEmit && npm test -- --runInBand
 terraform -chdir=terraform fmt -check -recursive
+terraform/scripts/check-state-names.sh
 ```
