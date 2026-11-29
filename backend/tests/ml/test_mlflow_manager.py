@@ -372,3 +372,5 @@ def test_publish_points_last_and_retains_recent_versions(mock_boto3, monkeypatch
         if call[0] in {"upload_file", "upload_fileobj", "put_object"}
     ]
     assert writes[-1] == "put_object"
+    # The tar is uploaded before the pointer; readers never see a partial set.
+    assert writes[-2] == "upload_fileobj"
