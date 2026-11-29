@@ -341,6 +341,9 @@ jobs:
       - name: Terraform fmt check
         run: |
           terraform fmt -check -diff -recursive terraform/
+      - name: ShellCheck scripts
+        run: |
+          shellcheck terraform/scripts/*.sh airflow/scripts/*.sh backend/ml/build-and-push.sh
 
   secrets:
     name: Secret Scan
