@@ -3,7 +3,7 @@
 # Development commands for the FastAPI backend.
 # All Docker Compose operations assume docker-compose.yml at repo root.
 
-.PHONY: up down rebuild test logs migrate alembic-autogenerate backend-ml train train-all seed hpo hpo-phase2 rust-test
+.PHONY: up down rebuild test logs migrate alembic-autogenerate backend-ml train train-all seed hpo hpo-phase2 rust-test check-state-names
 
 # Interpreter used for the Rust crate's tests. It must have numpy importable —
 # the numpy crate loads numpy's C API capsule at runtime, so `cargo test`
@@ -86,3 +86,7 @@ train-all: backend-ml ## Train on full S&P 500 (~7min/epoch, hours total)
 seed: backend-ml ## Seed OHLCV data from host (raw Yahoo v8 chart API; backend/scripts/seed_ohlcv.py)
 	PYTHONPATH="$(BACKEND_DIR)" \
 	"$(BACKEND_DIR)/.venv/bin/python" "$(BACKEND_DIR)/scripts/seed_ohlcv.py"
+
+
+check-state-names: ## List state-backed names still using the legacy -dev suffix
+	terraform/scripts/check-state-names.sh
