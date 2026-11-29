@@ -349,8 +349,8 @@ def test_save_champion_to_disk_publishes_full_ensemble(mock_boto3, monkeypatch) 
 
 
 @patch("ml.mlflow_manager.boto3")
-def test_publish_points_last_and_prunes_old_versions(mock_boto3, monkeypatch) -> None:
-    """The pointer is the final write and the previous version is removed."""
+def test_publish_points_last_and_retains_recent_versions(mock_boto3, monkeypatch) -> None:
+    """The pointer is the final write; current + two previous versions survive."""
     from ml.mlflow_manager import MLflowManager
 
     monkeypatch.setenv("CHAMPION_S3_URI", "s3://my-bucket/champion/")
@@ -358,13 +358,14 @@ def test_publish_points_last_and_prunes_old_versions(mock_boto3, monkeypatch) ->
     mock_boto3.client.return_value = s3
 
     mgr = MLflowManager()
-    mgr.save_champion_to_disk(_make_model())
-    first = mgr._resolve_save_dir()
-    mgr.save_champion_to_disk(_make_model(), ensemble_models=[_make_model()])
-    second = mgr._resolve_save_dir()
+    dirs = []
+    for _ in range(4):
+        mgr.save_champion_to_disk(_make_model(), ensemble_models=[_make_model()])
+        dirs.append(mgr._resolve_save_dir())
 
-    assert first != second
-    assert not first.exists()
+    assert len(set(dirs)) == 4
+    assert not dirs[0].exists()
+    assert all(path.exists() for path in dirs[1:])
     writes = [
         call[0]
         for call in s3.mock_calls
