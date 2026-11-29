@@ -1185,8 +1185,22 @@ def test_cimd_resolves_only_public_ips(monkeypatch):
 
     public = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", 443))]
     private = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("10.0.0.5", 443))]
+    cgnat = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("100.64.0.1", 443))]
+    ipv6 = [(socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("2606:4700:4700::1111", 443, 0, 0))]
     monkeypatch.setattr("src.mcp.auth.socket.getaddrinfo", lambda *a, **k: public)
     assert _resolve_public_ip("example.com") == "93.184.216.34"
     monkeypatch.setattr("src.mcp.auth.socket.getaddrinfo", lambda *a, **k: private)
+    assert _resolve_public_ip("example.com") is None
+    monkeypatch.setattr("src.mcp.auth.socket.getaddrinfo", lambda *a, **k: cgnat)
+    assert _resolve_public_ip("example.com") is None
+    monkeypatch.setattr("src.mcp.auth.socket.getaddrinfo", lambda *a, **k: ipv6)
+    assert _resolve_public_ip("example.com") == "2606:4700:4700::1111"
+    monkeypatch.setattr("src.mcp.auth.socket.getaddrinfo", lambda *a, **k: public + private)
+    assert _resolve_public_ip("example.com") is None
+
+    def _bad_host(*args, **kwargs):
+        raise ValueError("bad host")
+
+    monkeypatch.setattr("src.mcp.auth.socket.getaddrinfo", _bad_host)
     assert _resolve_public_ip("example.com") is None
     assert _resolve_public_ip("localhost") is None
