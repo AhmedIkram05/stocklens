@@ -524,14 +524,9 @@ def _resolve_public_ip(host: str) -> str | None:
     public: list[str] = []
     for info in infos:
         ip = ipaddress.ip_address(info[4][0])
-        if (
-            ip.is_private
-            or ip.is_loopback
-            or ip.is_link_local
-            or ip.is_reserved
-            or ip.is_unspecified
-            or ip.is_multicast
-        ):
+        # ``is_global`` also rejects CGNAT (100.64.0.0/10), which the
+        # individual is_* flags miss.
+        if not ip.is_global:
             return None
         public.append(str(ip))
     return public[0] if public else None
