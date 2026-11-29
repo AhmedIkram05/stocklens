@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 import boto3
+from botocore.exceptions import ClientError
 
 
 def main() -> None:
@@ -42,7 +43,19 @@ def main() -> None:
             version = (
                 s3.get_object(Bucket=bucket, Key=f"{prefix}current")["Body"].read().decode().strip()
             )
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code", "")
+            if code in {"NoSuchKey", "NotFound", "404"}:
+                version = ""
+            elif environment == "production":
+                # An unreadable pointer is not a legacy layout; fail closed
+                # rather than serve whatever flat files happen to be present.
+                raise
+            else:
+                version = ""
         except Exception:
+            if environment == "production":
+                raise
             version = ""
 
         if version:
