@@ -8,7 +8,14 @@
  * SecureStore is mocked in jest.setup.ts (in-memory Map).
  */
 
-import { api, apiService, ApiError, ApiAuthError } from '@/services/api';
+import {
+  api,
+  apiService,
+  ApiError,
+  ApiAuthError,
+  ApiRequestTimeoutError,
+  fetchWithTimeout,
+} from '@/services/api';
 import * as SecureStore from 'expo-secure-store';
 
 const fetchMock = require('jest-fetch-mock');
@@ -505,5 +512,29 @@ describe('ensureValidAccessToken', () => {
 
     const result = await apiService.ensureValidAccessToken();
     expect(result).toBeNull();
+  });
+});
+
+describe('fetchWithTimeout()', () => {
+  it('aborts a hung request and throws ApiRequestTimeoutError', async () => {
+    jest.useFakeTimers();
+    fetchMock.mockImplementationOnce(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }) as Promise<Response>,
+    );
+    try {
+      const pending = fetchWithTimeout('/slow', {}, 1000);
+      jest.advanceTimersByTime(1000);
+      await expect(pending).rejects.toBeInstanceOf(ApiRequestTimeoutError);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('propagates a non-abort fetch failure unchanged', async () => {
+    fetchMock.mockRejectOnce(new ApiError(0, 'boom'));
+    await expect(fetchWithTimeout('/x', {}, 1000)).rejects.toBeInstanceOf(ApiError);
   });
 });
