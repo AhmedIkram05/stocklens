@@ -56,19 +56,28 @@ The review itself is the findings register; this is what actually shipped.
 | ML ensemble registry               | #427 | ML-H4                                                                              |
 | Private networking                 | #428 | INF-M25 (gated code)                                                               |
 | LOW tail                           | #429 | endpoint egress, LangSmith upsert, docstrings                                      |
+| CIMD DNS guard                     | #431 | BE-L23 follow-up: CGNAT + IPv6/mixed-answer coverage                               |
+| ML publish retention               | #432 | ML-M8 follow-up: keep two previous versions, slim `code_paths`                     |
+| Dependency refresh                 | #433 | typings + graphql-ws (typings superseded by #439)                                  |
+| Refresh reason result              | #434 | FE-H5 residual: no shared network flag                                             |
+| INF-H1 runbook                     | #435 | corrected options + `terraform/scripts/check-state-names.sh`                       |
+| Frontend timeout tests             | #436 | `fetchWithTimeout` abort/error branches                                            |
+| Bootstrap pointer                  | #437 | fail closed on unreadable pointer; publish-order assertion                         |
+| ShellCheck + make target           | #438 | script linting, `make check-state-names`                                           |
+| Expo typings revert                | #439 | restore SDK 54 matrix (`@types/jest` 29, `@types/react` 19.1)                      |
+| Refresh 5xx test                   | #440 | 503 keeps the session                                                              |
 
 ## Deliberately deferred
 
-| Finding | Why                                                                                                                                                                      |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| INF-H1  | The production state already contains `environment=dev` resources, including RDS. A name flip replaces the database; it needs a state migration in a maintenance window. |
-| INF-H3  | No domain/ACM certificate. The `enable_https` path is gated until one exists.                                                                                            |
+| Finding | Why                                                                                                                          |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| INF-H1  | The production state holds `environment=dev` names, including RDS. Options are in `docs/runbooks/INF-H1-state-migration.md`. |
+| INF-H3  | No domain/ACM certificate. The `enable_https` path is gated until one exists.                                                |
 
 ## What remains
 
-| Item           | State                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------- |
-| INF-H1         | Deferred to a maintenance window: production state holds `environment=dev` resources, including RDS. |
-| LOW tail       | Remaining codegen major versions and minor hygiene; see the review's LOW sections.                   |
-| INF-H1 runbook | 2026-11-29                                                                                           | Script + corrected runbook | `terraform/scripts/check-state-names.sh`; `state mv` cannot change an identifier, so the runbook now documents pinning vs recreate/import. |
-| Status refresh | 2026-11-29                                                                                           | Docs                       | ML-H4/M8/M1/M10 and INF-M25/M15 marked closed; only INF-H1, INF-H3 and the SDK-migration LOW remain.                                       |
+| Item     | State                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------- |
+| INF-H1   | Ops: pick pin-names, recreate, or state rm/import; verify with `make check-state-names`.  |
+| INF-H3   | Blocked on a domain/ACM certificate.                                                      |
+| LOW tail | TypeScript 7 and Expo 58 are SDK migrations; codegen majors track their own release line. |
