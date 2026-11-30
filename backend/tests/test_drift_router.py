@@ -158,6 +158,7 @@ class TestTriggerDriftRun:
         assert "SPY" in response.json()["tickers_monitored"]
         holdings_sql = mock_conn.fetch.call_args_list[0].args[0]
         assert "p.user_id" in holdings_sql
+        assert mock_conn.fetch.call_args_list[0].args[1] == "test-user"
 
 
 class TestGetDriftSummary:
