@@ -73,6 +73,7 @@ module "network" {
   aws_region           = var.aws_region
   private_subnet_ids   = local.private_subnet_ids
   enable_vpc_endpoints = var.enable_private_networking
+  enable_https         = var.enable_https
 }
 
 # ── Secrets ──────────────────────────────────────────────────────────
@@ -159,6 +160,8 @@ module "compute" {
   private_subnet_ids           = local.private_subnet_ids
   alb_sg_id                    = module.network.alb_sg_id
   ecs_tasks_sg_id              = module.network.ecs_tasks_sg_id
+  enable_https                 = var.enable_https
+  certificate_arn              = var.certificate_arn
   ecs_execution_role_arn       = module.iam.ecs_execution_role_arn
   ecs_task_role_arn            = module.iam.ecs_task_role_arn
   ecs_task_role_name           = module.iam.ecs_task_role_name
