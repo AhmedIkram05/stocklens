@@ -4,7 +4,7 @@ OHLCV ingest: refresh the training universe from Yahoo's v8 chart API.
 This is the data-lifecycle entry point for the weekly retraining DAG: it
 appends fresh daily bars for every training ticker (plus SPY) so training
 and inference always see a current price tail. Idempotent — existing
-(ticker, date) rows win via ON CONFLICT DO NOTHING.
+(ticker, date) rows are updated when Yahoo restates adjusted prices.
 
 Can also be run ad hoc from the host (no Docker — Yahoo rate-limits
 container egress IPs): `make seed`.
@@ -28,7 +28,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 
 BATCH_SIZE = 5000
@@ -148,6 +148,16 @@ def _d(v):
     return None if v is None else Decimal(str(v))
 
 
+def should_fail(total: int, failed: int, universe_size: int) -> bool:
+    """Fail the run when nothing landed or more than 10% of tickers failed."""
+    return total == 0 or (universe_size > 0 and failed / universe_size > 0.1)
+
+
+def completed_rows(rows: list[dict], today: date) -> list[dict]:
+    """Drop today's partial bar; only completed sessions are ingested."""
+    return [r for r in rows if r["date"] < today]
+
+
 def insert_rows(conn, rows: list[dict]) -> None:
     values = [
         (
@@ -218,7 +228,7 @@ def main(dsn: str | None = None, tickers: str | None = None, years: int | None =
                 failed += 1
                 continue
             today = datetime.now(timezone.utc).date()
-            rows = [r for r in rows if r["date"] < today]
+            rows = completed_rows(rows, today)
             if not rows:
                 print(f"  EMPTY {ticker}")
                 failed += 1
@@ -235,7 +245,7 @@ def main(dsn: str | None = None, tickers: str | None = None, years: int | None =
         conn.close()
 
     print(f"\nDone! {total} rows total, {failed}/{len(universe)} failed")
-    if total == 0 or failed / len(universe) > 0.1:
+    if should_fail(total, failed, len(universe)):
         raise SystemExit(1)
 
 
