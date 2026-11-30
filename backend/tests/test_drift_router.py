@@ -158,6 +158,9 @@ class TestTriggerDriftRun:
         assert "SPY" in response.json()["tickers_monitored"]
         holdings_sql = mock_conn.fetch.call_args_list[0].args[0]
         assert "p.user_id" in holdings_sql
+        from uuid import UUID
+
+        assert UUID(str(mock_conn.fetch.call_args_list[0].args[1]))
 
 
 class TestGetDriftSummary:
