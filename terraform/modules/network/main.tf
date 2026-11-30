@@ -27,16 +27,17 @@ resource "aws_security_group_rule" "alb_ingress_http" {
   description       = "HTTP from anywhere"
 }
 
-# Uncomment after provisioning an ACM certificate in eu-west-2:
-# resource "aws_security_group_rule" "alb_ingress_https" {
-#   security_group_id = aws_security_group.alb.id
-#   type              = "ingress"
-#   from_port         = 443
-#   to_port           = 443
-#   protocol          = "tcp"
-#   cidr_blocks       = ["0.0.0.0/0"]
-#   description       = "HTTPS from anywhere"
-# }
+resource "aws_security_group_rule" "alb_ingress_https" {
+  # checkov:skip=CKV_AWS_260:dev — public ALB; restrict to CloudFront/WAF in a later phase
+  security_group_id = aws_security_group.alb.id
+  type              = "ingress"
+  from_port         = 443
+  to_port           = 443
+  protocol          = "tcp"
+  cidr_blocks       = ["0.0.0.0/0"]
+  description       = "HTTPS from anywhere"
+  count             = var.enable_https ? 1 : 0
+}
 
 resource "aws_security_group_rule" "alb_egress_all" {
   # checkov:skip=CKV_AWS_382:dev — unrestricted egress for dev; scope per-service in prod

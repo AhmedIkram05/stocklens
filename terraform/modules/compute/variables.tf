@@ -173,3 +173,21 @@ variable "enable_private_networking" {
   type        = bool
   default     = false
 }
+
+
+variable "enable_https" {
+  description = "Terminate TLS at the ALB on 443 and redirect HTTP to HTTPS."
+  type        = bool
+  default     = false
+}
+
+variable "certificate_arn" {
+  description = "ACM certificate ARN for the ALB HTTPS listener (required when enable_https is true)."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = !var.enable_https || var.certificate_arn != ""
+    error_message = "certificate_arn is required when enable_https is true."
+  }
+}

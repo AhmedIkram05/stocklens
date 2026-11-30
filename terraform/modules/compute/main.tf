@@ -340,15 +340,39 @@ resource "aws_lb_target_group" "app" {
   }
 }
 
-# HTTP listener (placeholder — add HTTPS listener after ACM cert is ready)
+# HTTP listener — forwards directly when TLS is disabled, otherwise redirects.
+# Kept uncounted so the default path does not move the state address.
 resource "aws_lb_listener" "http" {
-  # checkov:skip=CKV_AWS_2:dev — no ACM cert; add HTTPS listener + redirect in prod
-  # checkov:skip=CKV2_AWS_20:dev — no ACM cert; add HTTPS redirect in prod
-  # checkov:skip=CKV_AWS_103:dev — no ACM cert; use TLS 1.2 in prod
-  # tfsec:ignore:aws-elb-http-not-used:dev — HTTP listener for dev; HTTPS in prod
+  # checkov:skip=CKV_AWS_2:dev — redirects to 443 when enable_https is true
+  # checkov:skip=CKV2_AWS_20:dev — this listener is the redirect when enabled
+  # checkov:skip=CKV_AWS_103:dev — no TLS on this listener by design
+  # tfsec:ignore:aws-elb-http-not-used:dev — redirects to 443 when enabled
   load_balancer_arn = aws_lb.main.arn
   port              = 80
   protocol          = "HTTP"
+
+  default_action {
+    type             = var.enable_https ? "redirect" : "forward"
+    target_group_arn = var.enable_https ? null : aws_lb_target_group.app.arn
+
+    dynamic "redirect" {
+      for_each = var.enable_https ? [1] : []
+      content {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
+    }
+  }
+}
+
+resource "aws_lb_listener" "https" {
+  count             = var.enable_https ? 1 : 0
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = var.certificate_arn
 
   default_action {
     type             = "forward"

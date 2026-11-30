@@ -5,11 +5,11 @@ or explicitly blocked by an external dependency.
 
 ## Open
 
-| Item     | Type      | Why it is still open                                                                                                          |
-| -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| INF-H1   | HIGH, ops | Production state holds `environment=dev` names, including RDS. Choose an option in `docs/runbooks/INF-H1-state-migration.md`. |
-| INF-H3   | HIGH, ext | No domain/ACM certificate. The `enable_https` path is gated and ready.                                                        |
-| LOW tail | LOW, deps | TypeScript 7 and Expo 58 are majors that require an SDK migration; codegen plugins track their own release line.              |
+| Item     | Type      | Why it is still open                                                                                                                                    |
+| -------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| INF-H1   | HIGH, ops | Production state holds `environment=dev` names, including RDS. Choose an option in `docs/runbooks/INF-H1-state-migration.md`.                           |
+| INF-H3   | HIGH, ext | Code path implemented (`enable_https` + `certificate_arn`); blocked only on an issued ACM certificate/domain. See `docs/runbooks/INF-H3-enable-tls.md`. |
+| LOW tail | LOW, deps | TypeScript 7 and Expo 58 are majors that require an SDK migration; codegen plugins track their own release line.                                        |
 
 ## Deferred by decision
 

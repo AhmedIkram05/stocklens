@@ -36,3 +36,10 @@ variable "enable_vpc_endpoints" {
   type        = bool
   default     = false
 }
+
+
+variable "enable_https" {
+  description = "Allow public 443 ingress to the ALB. Requires a certificate on the listener."
+  type        = bool
+  default     = false
+}

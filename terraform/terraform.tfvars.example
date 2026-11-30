@@ -53,3 +53,9 @@ oauth_issuer = "https://api.stocklens.com"
 # desired_count      = 2
 # db_storage_gb      = 20
 # db_max_storage_gb  = 100
+
+# ── TLS (INF-H3) ─────────────────────────────────────────────────────
+# See docs/runbooks/INF-H3-enable-tls.md. Requires an ISSUED ACM cert in
+# the ALB region; the validation rejects enable_https without an ARN.
+# enable_https    = true
+# certificate_arn = "arn:aws:acm:eu-west-2:123456789012:certificate/..."
