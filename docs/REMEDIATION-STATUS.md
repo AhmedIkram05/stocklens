@@ -1,4 +1,4 @@
-# Remediation status — 2026-11-29
+# Remediation status — 2026-11-30
 
 All CRITICAL and HIGH findings from `docs/CODE-REVIEW-2026-11-16.md` are closed
 or explicitly blocked by an external dependency.
@@ -24,6 +24,9 @@ or explicitly blocked by an external dependency.
 - ML-M10: OHLCV rows stream through a cursor; no Record/list materialisation.
 - ML-M25: private networking is code-ready behind `enable_private_networking`.
 - INF-M15: persistent MCP RS256 key in Secrets Manager.
+- INF-H3: gated ALB TLS path (`enable_https` + `certificate_arn`), one listener per port, 80 redirects when enabled.
+- FE-M26: GraphQL 401s refresh once and retry with the new token.
+- FE-M27: the shared graphQL-ws socket is disposed on sign-out.
 
 ## Verification
 
@@ -33,6 +36,7 @@ on every PR. Each batch merged only on 15/15 green.
 ## Reproduce the checks locally
 
 ```bash
+make verify                             # fast gates: ruff, fmt, tsc, eslint
 cd backend && uv run pytest -q          # DB-backed; needs Postgres/Redis
 cd backend && uv run pytest tests/ml -q --noconftest
 cd frontend && npx tsc --noEmit && npm test -- --runInBand
