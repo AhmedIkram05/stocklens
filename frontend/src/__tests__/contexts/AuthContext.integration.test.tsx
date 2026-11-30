@@ -45,6 +45,10 @@ jest.mock('@/hooks/useDeviceAuth', () => ({
   setDeviceEnabled: jest.fn(),
 }));
 
+jest.mock('@/graphql/subscriptionClient', () => ({
+  resetSubscriptionClient: jest.fn(),
+}));
+
 jest.mock('@/contexts/ThemeContext', () => {
   const actual = jest.requireActual('@/contexts/ThemeContext');
   return {
@@ -166,6 +170,8 @@ describe('AuthContext', () => {
     expect(result.current.locked).toBe(false);
     const { setDeviceEnabled } = require('@/hooks/useDeviceAuth');
     expect(setDeviceEnabled).toHaveBeenCalledWith(false);
+    const { resetSubscriptionClient } = require('@/graphql/subscriptionClient');
+    expect(resetSubscriptionClient).toHaveBeenCalled();
   });
 
   /**
@@ -395,6 +401,8 @@ describe('AuthContext', () => {
 
     expect(result.current.user).toBeNull();
     expect(result.current.locked).toBe(false);
+    const { resetSubscriptionClient } = require('@/graphql/subscriptionClient');
+    expect(resetSubscriptionClient).toHaveBeenCalled();
   });
 
   /**

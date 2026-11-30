@@ -9,6 +9,7 @@
  */
 
 import { graphqlRequest, PORTFOLIO_DETAIL_QUERY, toPortfolioPerformance } from '@/graphql/client';
+import { apiService } from '@/services/api';
 import { ApiError } from '@/services/api';
 import * as SecureStore from 'expo-secure-store';
 
@@ -56,6 +57,51 @@ describe('graphqlRequest', () => {
     await graphqlRequest('query { __typename }');
 
     expect(fetchMock.mock.calls[0][1].headers['Authorization']).toBeUndefined();
+  });
+
+  it('refreshes and retries once on a server-side 401', async () => {
+    setValidToken();
+    const refreshSpy = jest.spyOn(apiService, 'refreshAccessToken').mockImplementation(async () => {
+      const payload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }));
+      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, `new-header.${payload}.sig`);
+      return true;
+    });
+    fetchMock.mockResponseOnce('', { status: 401 });
+    fetchMock.mockResponseOnce(JSON.stringify({ data: { ok: true } }), { status: 200 });
+
+    const result = await graphqlRequest<{ ok: boolean }>('query { ok }');
+
+    expect(refreshSpy).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][1]?.headers).toEqual(
+      expect.objectContaining({ Authorization: expect.stringMatching(/^Bearer new-header\./) }),
+    );
+    expect(result).toEqual({ ok: true });
+    refreshSpy.mockRestore();
+  });
+
+  it('surfaces a 401 from the retried request without looping', async () => {
+    setValidToken();
+    const refreshSpy = jest.spyOn(apiService, 'refreshAccessToken').mockResolvedValue(true);
+    fetchMock.mockResponseOnce('', { status: 401 });
+    fetchMock.mockResponseOnce('', { status: 401 });
+
+    const err = (await graphqlRequest('query { ok }').catch((e: ApiError) => e)) as ApiError;
+
+    expect(err).toBeInstanceOf(ApiError);
+    expect(err.status).toBe(401);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    refreshSpy.mockRestore();
+  });
+
+  it('does not retry when the refresh fails', async () => {
+    setValidToken();
+    const refreshSpy = jest.spyOn(apiService, 'refreshAccessToken').mockResolvedValue(false);
+    fetchMock.mockResponseOnce('', { status: 401 });
+
+    await expect(graphqlRequest('query { ok }')).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    refreshSpy.mockRestore();
   });
 
   it('throws ApiError 400 joining body.errors messages', async () => {
