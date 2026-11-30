@@ -143,6 +143,27 @@ describe('TradeScreen', () => {
     });
   });
 
+  it('keeps confirm disabled after the ticker changes', async () => {
+    const { getByPlaceholderText, getByText, queryByText } = await renderWithProviders(
+      <TradeScreen />,
+      { providerOverrides: { withNavigation: false } },
+    );
+
+    const tickerInput = getByPlaceholderText('AAPL');
+    await fireEvent.changeText(tickerInput, 'AAPL');
+    await fireEvent(tickerInput, 'blur');
+    await waitFor(() => expect(mockedMarketService.getQuote).toHaveBeenCalledWith('AAPL'));
+
+    await fireEvent.changeText(getByPlaceholderText('0'), '10');
+    await waitFor(() => expect(getByText('Buy US$1,805.00')).toBeTruthy());
+
+    await fireEvent.changeText(tickerInput, 'TSLA');
+
+    expect(queryByText('Buy US$1,805.00')).toBeNull();
+    await fireEvent.press(getByText('Buy £0.00'));
+    expect(mockedPortfolioService.createTransaction).not.toHaveBeenCalled();
+  });
+
   it('shows quote error state', async () => {
     mockedMarketService.getQuote.mockRejectedValue(new Error('Symbol not found'));
 

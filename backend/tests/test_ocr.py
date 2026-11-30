@@ -625,3 +625,19 @@ class TestParseDateExtended2:
     def test_pattern_1_mm_dd_swap_correctly(self):
         """DD/MM where month > 12 triggers swap."""
         assert parse_date("13/01/2026") == date(2026, 1, 13)
+
+
+def test_process_receipt_copies_cached_line_items(monkeypatch):
+    """Mutating a result must not corrupt the shared parse cache."""
+    from src.receipts import ocr
+
+    monkeypatch.setattr(ocr, "preprocess_image", lambda b: b)
+    monkeypatch.setattr(
+        ocr, "extract_text_with_confidence", lambda b: ("Total 2.85\nMilk 1.00", 0.9)
+    )
+
+    first = ocr.process_receipt(b"x")
+    first["line_items"].append({"description": "Injected"})
+    second = ocr.process_receipt(b"x")
+
+    assert all(item.get("description") != "Injected" for item in second["line_items"])

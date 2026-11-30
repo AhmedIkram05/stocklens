@@ -699,3 +699,16 @@ def test_subscription_cap() -> None:
     _track_subscription(info, "k0")  # duplicate does not consume a slot
     with pytest.raises(GraphQLError, match="Too many subscriptions"):
         _track_subscription(info, "overflow")
+
+
+@pytest.mark.asyncio
+async def test_ws_query_stream_returns_pre_execution_error() -> None:
+    """The WS transport must receive an error frame, not a raised exception."""
+    from src.graphql.schema import schema
+
+    stream = await schema.stream("query { __typename }", context_value={"ws": True})
+    errors = []
+    async for item in stream:
+        errors.extend(getattr(item, "errors", []) or [])
+    assert errors
+    assert "Only subscriptions" in errors[0].message
