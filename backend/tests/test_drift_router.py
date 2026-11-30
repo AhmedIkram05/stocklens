@@ -138,7 +138,7 @@ class TestTriggerDriftRun:
             "metrics": {"reference_distributions": {}},
         }
         mock_conn.fetch.side_effect = [
-            [{"ticker": "AAPL"}, {"ticker": "MSFT"}],  # holdings
+            [{"ticker": "AAPL"}, {"ticker": "MSFT"}, {"ticker": "SPY"}],  # holdings
             [],  # prediction_log
         ]
         mock_conn_ctx.return_value.__aenter__.return_value = mock_conn
@@ -155,7 +155,9 @@ class TestTriggerDriftRun:
 
         assert response.status_code == 200
         # Should have portfolio tickers + SPY
-        assert "SPY" in response.json()["tickers_monitored"]
+        tickers_monitored = response.json()["tickers_monitored"]
+        assert "SPY" in tickers_monitored
+        assert tickers_monitored.count("SPY") == 1
         holdings_sql = mock_conn.fetch.call_args_list[0].args[0]
         assert "p.user_id" in holdings_sql
         from uuid import UUID

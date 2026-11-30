@@ -608,3 +608,33 @@ class TestUpdateReceiptFieldTypes:
             headers=auth_headers,
         )
         assert response.status_code == 404
+
+
+def test_row_to_receipt_response_maps_source():
+    from datetime import datetime, timezone
+    from uuid import uuid4
+
+    from src.receipts.router import _row_to_receipt_response
+
+    now = datetime.now(timezone.utc)
+
+    rid = uuid4()
+    response = _row_to_receipt_response(
+        {
+            "id": rid,
+            "user_id": str(uuid4()),
+            "total_amount": 12.5,
+            "merchant_name": "Shop",
+            "category_id": None,
+            "ocr_raw_text": "x",
+            "ocr_confidence": 0.9,
+            "line_items": [],
+            "receipt_image_s3_key": None,
+            "notes": None,
+            "transaction_date": None,
+            "scanned_at": now,
+            "created_at": now,
+            "source": "scan",
+        }
+    )
+    assert response.source == "scan"

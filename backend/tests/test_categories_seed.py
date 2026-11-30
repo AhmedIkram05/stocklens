@@ -182,3 +182,13 @@ class TestSpecificCategories:
         fs = next(c for c in SEED_CATEGORIES if c["name"] == "Financial Services")
         assert "monzo" in fs["merchant_keywords"]
         assert any(t in fs["associated_tickers"] for t in ("PYPL", "V", "MA"))
+
+
+def test_text_hash_is_stable_and_short():
+    from src.receipts.cache import _text_hash
+
+    first = _text_hash("TOTAL 12.99")
+    assert first == _text_hash("TOTAL 12.99")
+    assert len(first) == 16
+    assert first != _text_hash("TOTAL 13.99")
+    assert int(first, 16) >= 0

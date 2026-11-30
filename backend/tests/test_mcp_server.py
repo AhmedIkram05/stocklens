@@ -782,6 +782,25 @@ async def test_mcp_legacy_initialize_still_green(client: AsyncClient, auth_heade
 
 
 @pytest.mark.usefixtures("_seed_categories")
+async def test_mcp_rejects_oversized_batch(client: AsyncClient, auth_headers: dict[str, str]):
+    messages = [{"jsonrpc": "2.0", "id": i, "method": "ping"} for i in range(51)]
+    r = await client.post("/mcp", json=messages, headers=auth_headers)
+    assert r.status_code == 400
+    assert "Batch too large" in r.json()["detail"]
+
+
+@pytest.mark.usefixtures("_seed_categories")
+async def test_mcp_non_dict_params_are_ignored(client: AsyncClient, auth_headers: dict[str, str]):
+    r = await client.post(
+        "/mcp",
+        json={"jsonrpc": "2.0", "id": 1, "method": "ping", "params": []},
+        headers=auth_headers,
+    )
+    assert r.status_code == 200
+    assert r.json()["result"] == {}
+
+
+@pytest.mark.usefixtures("_seed_categories")
 async def test_mcp_initialize_rejects_unknown_protocol_version(
     client: AsyncClient, auth_headers: dict[str, str]
 ):
