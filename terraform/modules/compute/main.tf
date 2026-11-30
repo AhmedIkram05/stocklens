@@ -341,39 +341,27 @@ resource "aws_lb_target_group" "app" {
 }
 
 # HTTP listener — forwards directly when TLS is disabled, otherwise redirects.
+# Kept uncounted so the default path does not move the state address.
 resource "aws_lb_listener" "http" {
-  # checkov:skip=CKV_AWS_2:dev — HTTP is a redirect when enable_https is true
-  # checkov:skip=CKV2_AWS_20:dev — HTTP is a redirect when enable_https is true
-  # checkov:skip=CKV_AWS_103:dev — HTTP listener; TLS listener uses a TLS 1.3 policy
-  # tfsec:ignore:aws-elb-http-not-used:dev — HTTP is a redirect when enable_https is true
-  count             = var.enable_https ? 0 : 1
+  # checkov:skip=CKV_AWS_2:dev — redirects to 443 when enable_https is true
+  # checkov:skip=CKV2_AWS_20:dev — this listener is the redirect when enabled
+  # checkov:skip=CKV_AWS_103:dev — no TLS on this listener by design
+  # tfsec:ignore:aws-elb-http-not-used:dev — redirects to 443 when enabled
   load_balancer_arn = aws_lb.main.arn
   port              = 80
   protocol          = "HTTP"
 
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.app.arn
-  }
-}
+    type             = var.enable_https ? "redirect" : "forward"
+    target_group_arn = var.enable_https ? null : aws_lb_target_group.app.arn
 
-resource "aws_lb_listener" "http_redirect" {
-  # checkov:skip=CKV_AWS_2:dev — 80 only redirects to 443
-  # checkov:skip=CKV2_AWS_20:dev — this is the redirect
-  # checkov:skip=CKV_AWS_103:dev — no TLS on the redirect listener by design
-  # tfsec:ignore:aws-elb-http-not-used:dev — 80 only redirects to 443
-  count             = var.enable_https ? 1 : 0
-  load_balancer_arn = aws_lb.main.arn
-  port              = 80
-  protocol          = "HTTP"
-
-  default_action {
-    type = "redirect"
-
-    redirect {
-      port        = "443"
-      protocol    = "HTTPS"
-      status_code = "HTTP_301"
+    dynamic "redirect" {
+      for_each = var.enable_https ? [1] : []
+      content {
+        port        = "443"
+        protocol    = "HTTPS"
+        status_code = "HTTP_301"
+      }
     }
   }
 }
