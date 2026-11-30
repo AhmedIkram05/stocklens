@@ -71,6 +71,8 @@ The review itself is the findings register; this is what actually shipped.
 | Dependency sweep                   | #445 | expo 54.0.38, codegen patch, eslint patch, jest-fetch-mock                         |
 | Remaining coverage                 | #446 | drift user binding, ingest threshold, today-bar filter                             |
 | Gated ALB TLS                      | #442 | INF-H3 implementation (certificate still operational)                              |
+| Status + verify target             | #447 | FE-M26/M27 recorded, `make verify`                                                 |
+| Final coverage                     | #448 | MCP batch/params, text hash, seed dedupe, source mapping, projection race guard    |
 
 ## Deliberately deferred
 
