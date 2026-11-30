@@ -68,3 +68,8 @@ def test_completed_rows_drops_today() -> None:
         {"ticker": "AAPL", "date": date(2026, 1, 3)},
     ]
     assert completed_rows(rows, date(2026, 1, 3)) == [rows[0]]
+
+
+def test_explicit_tickers_keep_order_and_add_spy() -> None:
+    tickers = resolve_tickers("MSFT,AAPL,MSFT")
+    assert tickers == ["MSFT", "AAPL", "SPY"]
