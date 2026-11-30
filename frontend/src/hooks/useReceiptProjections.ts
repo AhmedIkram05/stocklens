@@ -9,7 +9,7 @@
  * the maths so they can be unit-tested without rendering.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { brandColors, useTheme } from '../contexts/ThemeContext';
 import { STOCK_PRESETS } from '../services/stockPresets';
 import { periodToYears, periodLabel } from '../constants/periods';
@@ -205,6 +205,7 @@ export default function useReceiptProjections(totalAmount: number) {
   // by ticker. Recomputed when the future year picker changes so the LSTM-framed
   // return reacts to the selected period.
   const [futureRates, setFutureRates] = useState<Record<string, number>>({});
+  const futureLoadSeq = useRef(0);
 
   // load historical rates whenever selectedYears changes
   const loadHistoricalForYears = useCallback(async (period: string) => {
@@ -288,6 +289,7 @@ export default function useReceiptProjections(totalAmount: number) {
 
   // Load window-specific future rates whenever the future period changes.
   const loadFutureRates = useCallback(async (period: string) => {
+    const seq = ++futureLoadSeq.current;
     setFutureRates({});
     try {
       const results = await Promise.all(
@@ -300,7 +302,7 @@ export default function useReceiptProjections(totalAmount: number) {
       results.forEach((r) => {
         if (r.rate !== null && r.rate !== undefined) map[r.ticker] = r.rate;
       });
-      setFutureRates(map);
+      if (seq === futureLoadSeq.current) setFutureRates(map);
     } catch {
       // Leave empty so cards render unavailable rather than another period's rate.
     }
