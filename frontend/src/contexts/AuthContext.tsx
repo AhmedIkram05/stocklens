@@ -18,6 +18,7 @@ import { AppState, AppStateStatus } from 'react-native';
 import { useTheme } from './ThemeContext';
 import { authService } from '@/services/auth';
 import { apiService } from '@/services/api';
+import { resetSubscriptionClient } from '@/graphql/subscriptionClient';
 import type { UserProfile as AuthUserProfile } from '@/services/auth';
 import {
   authenticateDevice,
@@ -307,6 +308,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       // Ensure local state is cleared even if the server call fails
       setUser(null);
       setLocked(false);
+    } finally {
+      resetSubscriptionClient();
     }
   };
 

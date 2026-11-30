@@ -3,7 +3,8 @@
  *
  * Minimal typed transport for the read-only GraphQL facade (`POST /graphql`).
  * Reuses the JWT refresh + SecureStore plumbing in `services/api.ts` via
- * `apiService.ensureValidAccessToken()` (token pre-freshened, no retry needed).
+ * `apiService.ensureValidAccessToken()`; a server-side 401 forces one refresh
+ * and one retry.
  */
 
 import { API_BASE_URL, ApiError, apiService, fetchWithTimeout } from '../services/api';
@@ -11,11 +12,17 @@ import type { PortfolioDetailQuery } from './generated';
 import type { PortfolioPerformance } from '../services/portfolios';
 import type { PortfolioValuationPayload } from './subscriptionClient';
 
-export async function graphqlRequest<TData, TVars = Record<string, unknown>>(
+type GraphQLBody = {
+  data?: unknown;
+  errors?: { message?: string }[];
+  detail?: string;
+};
+
+async function postGraphQL(
   query: string,
-  variables?: TVars,
-): Promise<TData> {
-  const token = await apiService.ensureValidAccessToken();
+  variables: Record<string, unknown> | undefined,
+  token: string | null,
+): Promise<{ res: Response; body: GraphQLBody }> {
   const res = await fetchWithTimeout(`${API_BASE_URL}/graphql`, {
     method: 'POST',
     headers: {
@@ -24,11 +31,32 @@ export async function graphqlRequest<TData, TVars = Record<string, unknown>>(
     },
     body: JSON.stringify({ query, variables }),
   });
-  const body = (await res.json().catch(() => ({}))) as {
-    data?: unknown;
-    errors?: { message?: string }[];
-    detail?: string;
-  };
+  const body = (await res.json().catch(() => ({}))) as GraphQLBody;
+  return { res, body };
+}
+
+export async function graphqlRequest<TData, TVars = Record<string, unknown>>(
+  query: string,
+  variables?: TVars,
+): Promise<TData> {
+  let token = await apiService.ensureValidAccessToken();
+  let { res, body } = await postGraphQL(
+    query,
+    variables as Record<string, unknown> | undefined,
+    token,
+  );
+
+  if (res.status === 401) {
+    // The local exp check can miss a revoked/rotated token; refresh once and retry.
+    if (await apiService.refreshAccessToken()) {
+      token = await apiService.ensureValidAccessToken();
+      ({ res, body } = await postGraphQL(
+        query,
+        variables as Record<string, unknown> | undefined,
+        token,
+      ));
+    }
+  }
   if (!res.ok)
     throw new ApiError(
       res.status,
