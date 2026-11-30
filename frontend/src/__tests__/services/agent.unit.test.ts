@@ -322,7 +322,20 @@ describe('agentService REST methods (via apiService mock)', () => {
       },
       messages: [
         { role: 'user', content: 'Hi', created_at: '2024-01-01T10:00:00Z' },
-        { role: 'assistant', content: 'Hello', created_at: '2024-01-01T10:01:00Z' },
+        {
+          role: 'assistant',
+          content: 'Hello',
+          created_at: '2024-01-01T10:01:00Z',
+          reasoning_steps: { thinking: 'Checked the portfolio first.' },
+          tools_used: [
+            {
+              name: 'get_portfolio_summary',
+              status: 'completed',
+              result: { total_value_gbp: 1200 },
+            },
+            { name: 'get_market_quote', status: 'failed', result: null },
+          ],
+        },
       ],
     };
     fetchMock.mockResponseOnce(JSON.stringify(backendResponse), { status: 200 });
@@ -330,6 +343,10 @@ describe('agentService REST methods (via apiService mock)', () => {
     const result = await agentService.getConversation('1');
     expect(result.messages).toHaveLength(2);
     expect(result.messages[0].role).toBe('user');
+    expect(result.messages[1].reasoning).toBe('Checked the portfolio first.');
+    expect(result.messages[1].toolResults).toEqual([
+      { toolName: 'get_portfolio_summary', result: { total_value_gbp: 1200 } },
+    ]);
     expect(result.conversation.messageCount).toBe(2);
     expect(result.conversation.createdAt).toBe('2024-01-01');
     expect(result.conversation.updatedAt).toBe('2024-01-02');
