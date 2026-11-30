@@ -90,3 +90,10 @@ seed: backend-ml ## Seed OHLCV data from host (raw Yahoo v8 chart API; backend/s
 
 check-state-names: ## List state-backed names still using the legacy -dev suffix
 	terraform/scripts/check-state-names.sh
+
+verify: ## Fast local gates that mirror CI (ruff, format, terraform fmt, tsc, eslint)
+	cd backend && uv run ruff check src tests
+	cd backend && uv run ruff format --check src tests
+	terraform -chdir=terraform fmt -check -recursive
+	cd frontend && npx tsc --noEmit
+	cd frontend && npx eslint src
