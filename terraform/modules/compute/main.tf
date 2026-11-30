@@ -340,15 +340,51 @@ resource "aws_lb_target_group" "app" {
   }
 }
 
-# HTTP listener (placeholder — add HTTPS listener after ACM cert is ready)
+# HTTP listener — forwards directly when TLS is disabled, otherwise redirects.
 resource "aws_lb_listener" "http" {
-  # checkov:skip=CKV_AWS_2:dev — no ACM cert; add HTTPS listener + redirect in prod
-  # checkov:skip=CKV2_AWS_20:dev — no ACM cert; add HTTPS redirect in prod
-  # checkov:skip=CKV_AWS_103:dev — no ACM cert; use TLS 1.2 in prod
-  # tfsec:ignore:aws-elb-http-not-used:dev — HTTP listener for dev; HTTPS in prod
+  # checkov:skip=CKV_AWS_2:dev — HTTP is a redirect when enable_https is true
+  # checkov:skip=CKV2_AWS_20:dev — HTTP is a redirect when enable_https is true
+  # checkov:skip=CKV_AWS_103:dev — HTTP listener; TLS listener uses a TLS 1.3 policy
+  # tfsec:ignore:aws-elb-http-not-used:dev — HTTP is a redirect when enable_https is true
+  count             = var.enable_https ? 0 : 1
   load_balancer_arn = aws_lb.main.arn
   port              = 80
   protocol          = "HTTP"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.app.arn
+  }
+}
+
+resource "aws_lb_listener" "http_redirect" {
+  # checkov:skip=CKV_AWS_2:dev — 80 only redirects to 443
+  # checkov:skip=CKV2_AWS_20:dev — this is the redirect
+  # checkov:skip=CKV_AWS_103:dev — no TLS on the redirect listener by design
+  # tfsec:ignore:aws-elb-http-not-used:dev — 80 only redirects to 443
+  count             = var.enable_https ? 1 : 0
+  load_balancer_arn = aws_lb.main.arn
+  port              = 80
+  protocol          = "HTTP"
+
+  default_action {
+    type = "redirect"
+
+    redirect {
+      port        = "443"
+      protocol    = "HTTPS"
+      status_code = "HTTP_301"
+    }
+  }
+}
+
+resource "aws_lb_listener" "https" {
+  count             = var.enable_https ? 1 : 0
+  load_balancer_arn = aws_lb.main.arn
+  port              = 443
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  certificate_arn   = var.certificate_arn
 
   default_action {
     type             = "forward"
