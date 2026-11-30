@@ -276,6 +276,7 @@ Backend API: `http://localhost:8000` (docs at `/docs`) · MLflow: `http://localh
 ### Tests
 
 ```bash
+make verify                                           # ruff, format, terraform fmt, tsc, eslint
 cd backend && uv run pytest -n auto --cov=src          # 74 files · 1,573 tests, 90% line gate
 cd frontend && npm test -- --watchAll=false --coverage  # 82 files · 844+ assertions, 3 coverage gates
 cd backend/ml/features-engine && cargo test && cargo clippy -- -D warnings

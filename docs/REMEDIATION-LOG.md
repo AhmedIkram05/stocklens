@@ -66,6 +66,11 @@ The review itself is the findings register; this is what actually shipped.
 | ShellCheck + make target           | #438 | script linting, `make check-state-names`                                           |
 | Expo typings revert                | #439 | restore SDK 54 matrix (`@types/jest` 29, `@types/react` 19.1)                      |
 | Refresh 5xx test                   | #440 | 503 keeps the session                                                              |
+| Frontend regressions               | #443 | trade quote guard, conversation mapping, WS error frame, OCR cache isolation       |
+| GraphQL auth refresh / WS dispose  | #444 | FE-M26, FE-M27                                                                     |
+| Dependency sweep                   | #445 | expo 54.0.38, codegen patch, eslint patch, jest-fetch-mock                         |
+| Remaining coverage                 | #446 | drift user binding, ingest threshold, today-bar filter                             |
+| Gated ALB TLS                      | #442 | INF-H3 implementation (certificate still operational)                              |
 
 ## Deliberately deferred
 
