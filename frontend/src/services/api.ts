@@ -394,6 +394,9 @@ export const apiService = {
     }
     return accessToken;
   },
+  /** Force a refresh after a server-side 401, even if the token looks unexpired. */
+  refreshAccessToken: async (): Promise<boolean> => (await beginRefresh()).ok,
+
   getRefreshToken: () => SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
 
   setTokens: async (accessToken: string, refreshToken: string) => {
