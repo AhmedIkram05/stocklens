@@ -82,7 +82,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     'httpx>=0.28.1' \
     'evidently>=0.7' \
     'boto3>=1.43.0' \
-    'apache-airflow>=3.3.0' \
+    'apache-airflow>=3.4.0' \
     'apache-airflow-providers-standard>=1.0.0' \
     'apache-airflow-providers-postgres>=5.0.0' \
     'apache-airflow-providers-fab>=1.0.0' \
