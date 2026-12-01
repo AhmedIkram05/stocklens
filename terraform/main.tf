@@ -203,6 +203,7 @@ module "mlflow" {
   mlflow_db_secret_arn      = module.database.app_db_secret_arn
   mlflow_artifact_root      = local.mlflow_artifact_root
   sd_namespace_id           = module.network.sd_namespace_id
+  mlflow_image              = var.mlflow_image
 }
 
 # ── Airflow (R4) ─────────────────────────────────────────────────────

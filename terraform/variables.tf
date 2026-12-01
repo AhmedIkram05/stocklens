@@ -58,6 +58,12 @@ variable "enable_sagemaker_endpoint" {
   default     = false
 }
 
+variable "mlflow_image" {
+  description = "MLflow server image (must include psycopg2 for the Postgres backend)"
+  type        = string
+  default     = "ghcr.io/mlflow/mlflow:v3.18.0"
+}
+
 variable "sagemaker_image" {
   description = "ECR image tag for the ARM64 SageMaker serving container (e.g., account.dkr.ecr.eu-west-2.amazonaws.com/stocklens-dev:sagemaker-latest)"
   type        = string

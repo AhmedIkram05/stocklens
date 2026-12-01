@@ -44,9 +44,9 @@ resource "aws_ecs_task_definition" "mlflow" {
   container_definitions = jsonencode([
     {
       name      = "mlflow"
-      image     = "ghcr.io/mlflow/mlflow:v2.20.3"
+      image     = var.mlflow_image
       essential = true
-      command   = ["sh", "-c", "pip install -q psycopg2-binary && exec mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri \"$MLFLOW_BACKEND_STORE_URI\" --default-artifact-root ${var.mlflow_artifact_root} --artifacts-destination ${var.mlflow_artifact_root}"]
+      command   = ["sh", "-c", "python -c 'import psycopg2' 2>/dev/null || pip install -q psycopg2-binary==2.9.11; exec mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri \"$MLFLOW_BACKEND_STORE_URI\" --default-artifact-root ${var.mlflow_artifact_root} --artifacts-destination ${var.mlflow_artifact_root}"]
 
       portMappings = [
         {
@@ -170,9 +170,9 @@ resource "aws_ecs_task_definition" "mlflow_upgrade" {
   container_definitions = jsonencode([
     {
       name      = "mlflow-upgrade"
-      image     = "ghcr.io/mlflow/mlflow:v2.20.3"
+      image     = var.mlflow_image
       essential = true
-      command   = ["sh", "-c", "pip install -q psycopg2-binary && exec mlflow db upgrade \"$MLFLOW_BACKEND_STORE_URI\""]
+      command   = ["sh", "-c", "python -c 'import psycopg2' 2>/dev/null || pip install -q psycopg2-binary==2.9.11; exec mlflow db upgrade \"$MLFLOW_BACKEND_STORE_URI\""]
 
       secrets = [
         {
