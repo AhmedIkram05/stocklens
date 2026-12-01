@@ -166,6 +166,39 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # ─── Build & Push MLflow Image (ARM64) ───────────────────────────────
+  build-push-mlflow:
+    timeout-minutes: 30
+    needs: deploy-switch
+    if: needs.deploy-switch.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@45666896f5d8e0f10ae255413f3a4cdd03bdc8f5 # v6
+        with:
+          role-to-assume: ${{ secrets.ECS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - name: Build and push MLflow image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
+        with:
+          context: mlflow
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:mlflow-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
   # ─── Build & Push ML Training Image (x86_64 GPU) ──────────────────
   build-push-ml-training:
     timeout-minutes: 60
@@ -249,7 +282,14 @@ jobs:
   # ─── Container Image Security Scan (matrix: backend / airflow / ml-training / sagemaker) ─
   container-scan:
     timeout-minutes: 30
-    needs: [build-push-backend, build-push-airflow, build-push-ml-training, build-push-sagemaker]
+    needs:
+      [
+        build-push-backend,
+        build-push-airflow,
+        build-push-mlflow,
+        build-push-ml-training,
+        build-push-sagemaker,
+      ]
     strategy:
       matrix:
         include:
@@ -342,6 +382,7 @@ jobs:
           AIRFLOW_IMAGE_TAG="${REGISTRY}/${{ env.ECR_REPOSITORY }}:airflow-${{ github.sha }}"
           ML_TRAINING_IMAGE_TAG="${REGISTRY}/${{ env.ECR_REPOSITORY }}:ml-training-${{ github.sha }}"
           SAGEMAKER_IMAGE_TAG="${REGISTRY}/${{ env.ECR_REPOSITORY }}:sagemaker-${{ github.sha }}"
+          MLFLOW_IMAGE_TAG="${REGISTRY}/${{ env.ECR_REPOSITORY }}:mlflow-${{ github.sha }}"
           # ponytail: -lock=false safe for read-only plan. CI concurrency
           # group (terraform-${{ github.ref }}) prevents parallel applies.
           # Exit code 2 = changes detected (not a failure in CI context).
@@ -351,6 +392,7 @@ jobs:
             -var="airflow_image=${AIRFLOW_IMAGE_TAG}" \
             -var="ml_training_image=${ML_TRAINING_IMAGE_TAG}" \
             -var="sagemaker_image=${SAGEMAKER_IMAGE_TAG}" \
+            -var="mlflow_image=${MLFLOW_IMAGE_TAG}" \
             -var="champion_s3_uri=s3://stocklens-mlflow-artifacts-dev/champion" \
             -var="environment=dev" \
             -out=tfplan || { rc=$?; [ $rc -eq 2 ] && true || exit $rc; }
