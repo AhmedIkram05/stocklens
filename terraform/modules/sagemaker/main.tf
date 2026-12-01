@@ -125,3 +125,30 @@ resource "aws_sagemaker_endpoint" "prediction" {
     ManagedBy   = "terraform"
   }
 }
+
+# Existing deployments address these resources without count; keep the state
+# address stable when the endpoint is enabled.
+moved {
+  from = aws_sagemaker_model.prediction
+  to   = aws_sagemaker_model.prediction[0]
+}
+
+moved {
+  from = aws_kms_key.sagemaker
+  to   = aws_kms_key.sagemaker[0]
+}
+
+moved {
+  from = aws_kms_alias.sagemaker
+  to   = aws_kms_alias.sagemaker[0]
+}
+
+moved {
+  from = aws_sagemaker_endpoint_configuration.prediction
+  to   = aws_sagemaker_endpoint_configuration.prediction[0]
+}
+
+moved {
+  from = aws_sagemaker_endpoint.prediction
+  to   = aws_sagemaker_endpoint.prediction[0]
+}

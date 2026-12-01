@@ -306,3 +306,13 @@ resource "aws_iam_role_policy_attachment" "ecs_task_sagemaker_invoke" {
   role       = module.iam.ecs_task_role_name
   policy_arn = aws_iam_policy.ecs_task_sagemaker_invoke[0].arn
 }
+
+moved {
+  from = aws_iam_policy.ecs_task_sagemaker_invoke
+  to   = aws_iam_policy.ecs_task_sagemaker_invoke[0]
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.ecs_task_sagemaker_invoke
+  to   = aws_iam_role_policy_attachment.ecs_task_sagemaker_invoke[0]
+}
