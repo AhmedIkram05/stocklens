@@ -50,7 +50,7 @@ from ml.mlflow_manager import MLflowManager
 from ml.model import GlobalLSTM
 from ml.promotion_stats import decide_promotion_paired, should_promote
 from ml.train import compute_class_weights, train
-from ml.utils import UNK_IDX, build_ticker_vocabulary, get_device, set_seed
+from ml.utils import UNK_IDX, build_ticker_vocabulary, get_device, set_seed, temporary_path
 
 logger = logging.getLogger(__name__)
 
@@ -710,10 +710,13 @@ async def _run_lstm_pipeline(
             mlflow_mgr.log_metrics({f"f1_{class_name.lower()}": f1})
 
         # Margin sweep curve artifact (validation Sharpe vs margin)
-        margin_curve_path = "/tmp/margin_curve.json"
-        with open(margin_curve_path, "w") as f:
-            json.dump(reference["margin_curve"], f, indent=2)
-        mlflow_mgr.log_artifact(margin_curve_path, artifact_path="evaluation")
+        margin_curve_path = temporary_path(".json")
+        try:
+            with open(margin_curve_path, "w") as f:
+                json.dump(reference["margin_curve"], f, indent=2)
+            mlflow_mgr.log_artifact(margin_curve_path, artifact_path="evaluation")
+        finally:
+            os.unlink(margin_curve_path)
 
         # Plot and log artifacts
         cm_path = plot_confusion_matrix(np.array(test_metrics["confusion_matrix"]))

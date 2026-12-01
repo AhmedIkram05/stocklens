@@ -4,7 +4,9 @@ Shared utilities for the ML module.
 
 from __future__ import annotations
 
+import os
 import random
+import tempfile
 
 import numpy as np
 import torch
@@ -49,3 +51,10 @@ def build_ticker_vocabulary(
         if ticker not in vocab:
             vocab[ticker] = len(vocab)
     return vocab, len(vocab)
+
+
+def temporary_path(suffix: str) -> str:
+    """Return a unique temp path, so concurrent runs cannot overwrite each other."""
+    fd, path = tempfile.mkstemp(prefix="stocklens-", suffix=suffix)
+    os.close(fd)
+    return path

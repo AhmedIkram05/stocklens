@@ -6,6 +6,8 @@ All tests are pure Python with no DB or MLflow dependency.
 
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import torch
 
@@ -13,6 +15,7 @@ from ml.utils import (
     build_ticker_vocabulary,
     get_device,
     set_seed,
+    temporary_path,
 )
 
 
@@ -73,3 +76,16 @@ def test_build_vocabulary_empty() -> None:
     vocab, size = build_ticker_vocabulary([])
     assert vocab == {"<UNK>": 0}
     assert size == 1
+
+
+def test_temporary_path_is_unique() -> None:
+    """Concurrent runs must not share an artifact path."""
+    first = temporary_path(".json")
+    second = temporary_path(".json")
+    try:
+        assert first != second
+        assert os.path.exists(first)
+        assert os.path.exists(second)
+    finally:
+        os.unlink(first)
+        os.unlink(second)

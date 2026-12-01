@@ -27,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -52,7 +53,7 @@ from ml.pipeline import (
     prepare_global_dataset,
 )
 from ml.train import train
-from ml.utils import build_ticker_vocabulary, get_device, set_seed
+from ml.utils import build_ticker_vocabulary, get_device, set_seed, temporary_path
 
 logging.basicConfig(
     level=logging.INFO,
@@ -638,9 +639,13 @@ async def run_phase2() -> dict[str, Any]:
                 "reported_test_dir_acc": best["test_dir_acc"],
             }
         )
-        with open("/tmp/phase2_results.json", "w") as f:
-            json.dump(results, f, indent=2, default=str)
-        mlflow_mgr.log_artifact("/tmp/phase2_results.json", artifact_path="hpo")
+        phase2_path = temporary_path(".json")
+        try:
+            with open(phase2_path, "w") as f:
+                json.dump(results, f, indent=2, default=str)
+            mlflow_mgr.log_artifact(phase2_path, artifact_path="hpo")
+        finally:
+            os.unlink(phase2_path)
     finally:
         mlflow_mgr.end_run()
 
@@ -673,10 +678,13 @@ def _log_trial_history(mlflow_mgr: MLflowManager, study: optuna.Study) -> None:
         for t in study.trials
         if t.state != optuna.trial.TrialState.RUNNING
     ]
-    path = "/tmp/hpo_trials.json"
-    with open(path, "w") as f:
-        json.dump(trial_data, f, indent=2, default=str)
-    mlflow_mgr.log_artifact(path, artifact_path="hpo")
+    path = temporary_path(".json")
+    try:
+        with open(path, "w") as f:
+            json.dump(trial_data, f, indent=2, default=str)
+        mlflow_mgr.log_artifact(path, artifact_path="hpo")
+    finally:
+        os.unlink(path)
 
 
 def _load_best_hps(path: Path = BEST_HPS_PATH) -> dict[str, Any] | None:
