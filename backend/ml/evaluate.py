@@ -387,6 +387,8 @@ def plot_loss_curves(
     Returns:
         Path to the saved plot.
     """
+    if save_path is None:
+        save_path = temporary_path(".png")
     import matplotlib
 
     matplotlib.use("Agg")
