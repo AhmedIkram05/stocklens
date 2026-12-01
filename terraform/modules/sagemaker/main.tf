@@ -18,9 +18,12 @@ data "aws_caller_identity" "current" {}
 # Reuses the same ECR image as the ECS Fargate task, but overrides
 # the entrypoint to the SageMaker serving handler (backend/sagemaker/serve.py).
 
+#checkov:skip=CKV_AWS_370:The model downloads model.tar.gz from S3 at startup
 resource "aws_sagemaker_model" "prediction" {
-  name                     = "${var.app_name}-prediction-model-${var.environment}"
-  enable_network_isolation = true
+  count = var.enable_sagemaker_endpoint ? 1 : 0
+  name  = "${var.app_name}-prediction-model-${var.environment}"
+  # The model downloads model.tar.gz from S3, so isolation must stay off.
+  enable_network_isolation = false
 
   primary_container {
     image = var.container_image
@@ -53,6 +56,7 @@ resource "aws_sagemaker_model" "prediction" {
 # ponytail: single-region key; cross-region replication not needed.
 
 resource "aws_kms_key" "sagemaker" {
+  count                   = var.enable_sagemaker_endpoint ? 1 : 0
   description             = "KMS key for SageMaker endpoint encryption at rest"
   deletion_window_in_days = 30
   enable_key_rotation     = true
@@ -75,8 +79,9 @@ resource "aws_kms_key" "sagemaker" {
 }
 
 resource "aws_kms_alias" "sagemaker" {
+  count         = var.enable_sagemaker_endpoint ? 1 : 0
   name          = "alias/${var.app_name}-sagemaker-endpoint-${var.environment}"
-  target_key_id = aws_kms_key.sagemaker.key_id
+  target_key_id = aws_kms_key.sagemaker[0].key_id
 }
 
 # ── Provisioned endpoint configuration ─────────────────────────────────
@@ -84,13 +89,14 @@ resource "aws_kms_alias" "sagemaker" {
 # Serverless 4-min health check timeout was non-configurable.
 
 resource "aws_sagemaker_endpoint_configuration" "prediction" {
-  name = "${var.app_name}-prediction-endpoint-config-${var.environment}"
+  count = var.enable_sagemaker_endpoint ? 1 : 0
+  name  = "${var.app_name}-prediction-endpoint-config-${var.environment}"
 
-  kms_key_arn = aws_kms_key.sagemaker.arn
+  kms_key_arn = aws_kms_key.sagemaker[0].arn
 
   production_variants {
     variant_name           = "primary"
-    model_name             = aws_sagemaker_model.prediction.name
+    model_name             = aws_sagemaker_model.prediction[0].name
     initial_instance_count = 1
     instance_type          = var.sagemaker_instance_type
 
@@ -110,12 +116,40 @@ resource "aws_sagemaker_endpoint_configuration" "prediction" {
 # Production endpoint that the Fargate task calls via InvokeEndpoint.
 
 resource "aws_sagemaker_endpoint" "prediction" {
+  count                = var.enable_sagemaker_endpoint ? 1 : 0
   name                 = "${var.app_name}-prediction-production-${var.environment}"
-  endpoint_config_name = aws_sagemaker_endpoint_configuration.prediction.name
+  endpoint_config_name = aws_sagemaker_endpoint_configuration.prediction[0].name
 
   tags = {
     Name        = "${var.app_name}-prediction-endpoint"
     Environment = var.environment
     ManagedBy   = "terraform"
   }
+}
+
+# Existing deployments address these resources without count; keep the state
+# address stable when the endpoint is enabled.
+moved {
+  from = aws_sagemaker_model.prediction
+  to   = aws_sagemaker_model.prediction[0]
+}
+
+moved {
+  from = aws_kms_key.sagemaker
+  to   = aws_kms_key.sagemaker[0]
+}
+
+moved {
+  from = aws_kms_alias.sagemaker
+  to   = aws_kms_alias.sagemaker[0]
+}
+
+moved {
+  from = aws_sagemaker_endpoint_configuration.prediction
+  to   = aws_sagemaker_endpoint_configuration.prediction[0]
+}
+
+moved {
+  from = aws_sagemaker_endpoint.prediction
+  to   = aws_sagemaker_endpoint.prediction[0]
 }

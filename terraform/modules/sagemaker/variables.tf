@@ -1,3 +1,9 @@
+variable "enable_sagemaker_endpoint" {
+  description = "Create the always-on SageMaker prediction endpoint (cost: instance runs 24/7)"
+  type        = bool
+  default     = false
+}
+
 variable "app_name" {
   description = "Application name — used in resource naming"
   type        = string

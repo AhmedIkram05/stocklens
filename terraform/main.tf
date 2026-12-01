@@ -267,6 +267,7 @@ module "sagemaker" {
   sagemaker_instance_type             = var.sagemaker_instance_type
   sagemaker_model_download_timeout    = var.sagemaker_model_download_timeout
   sagemaker_container_startup_timeout = var.sagemaker_container_startup_timeout
+  enable_sagemaker_endpoint           = var.enable_sagemaker_endpoint
 }
 
 # ── Budgets ──────────────────────────────────────────────────────────
@@ -284,6 +285,7 @@ module "budgets" {
 # By placing the policy in the root module, both outputs are available.
 
 resource "aws_iam_policy" "ecs_task_sagemaker_invoke" {
+  count       = var.enable_sagemaker_endpoint ? 1 : 0
   name        = "${var.app_name}-ecs-task-sagemaker-invoke-${var.environment}"
   description = "Allow ECS task role to invoke SageMaker prediction endpoint"
 
@@ -300,6 +302,17 @@ resource "aws_iam_policy" "ecs_task_sagemaker_invoke" {
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_task_sagemaker_invoke" {
+  count      = var.enable_sagemaker_endpoint ? 1 : 0
   role       = module.iam.ecs_task_role_name
-  policy_arn = aws_iam_policy.ecs_task_sagemaker_invoke.arn
+  policy_arn = aws_iam_policy.ecs_task_sagemaker_invoke[0].arn
+}
+
+moved {
+  from = aws_iam_policy.ecs_task_sagemaker_invoke
+  to   = aws_iam_policy.ecs_task_sagemaker_invoke[0]
+}
+
+moved {
+  from = aws_iam_role_policy_attachment.ecs_task_sagemaker_invoke
+  to   = aws_iam_role_policy_attachment.ecs_task_sagemaker_invoke[0]
 }
