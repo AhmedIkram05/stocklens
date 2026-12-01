@@ -1,5 +1,5 @@
 # Stage 1: Rust native module builder
-# Use same Python version as runtime to ensure ABI-compatible wheel (cp315)
+# Use same Python version as runtime to ensure ABI-compatible wheel (cp313)
 FROM python:3.13-slim AS rust-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
