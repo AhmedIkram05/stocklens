@@ -23,6 +23,12 @@ variable "ecs_execution_role_arn" {
   type        = string
 }
 
+variable "mlflow_image" {
+  description = "MLflow server image (must include psycopg2 for the Postgres backend)"
+  type        = string
+  default     = "ghcr.io/mlflow/mlflow:v3.18.0"
+}
+
 variable "mlflow_task_role_arn" {
   description = "ARN of the MLflow Fargate task IAM role"
   type        = string
