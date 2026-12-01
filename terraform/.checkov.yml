@@ -3,3 +3,5 @@
 skip-check:
   # CKV_AWS_38: No S3 logging bucket (logs cost > benefit for receipts bucket)
   - 'CKV_AWS_38'
+  # CKV_AWS_370: the SageMaker model downloads model.tar.gz from S3 at startup
+  - 'CKV_AWS_370'
