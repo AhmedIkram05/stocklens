@@ -60,4 +60,6 @@ oauth_issuer = "https://api.stocklens.com"
 # enable_https    = true
 # certificate_arn = "arn:aws:acm:eu-west-2:123456789012:certificate/..."
 
-enable_sagemaker_endpoint = false # cost: the endpoint runs 24/7
+# cost: the endpoint runs 24/7. When disabled, set
+# PREDICTION_SERVING_BACKEND=fargate on the ECS task.
+enable_sagemaker_endpoint = false
