@@ -1,11 +1,11 @@
 # Stage 0: Rust native module builder (features-engine)
-# Use python:3.14-slim so maturin builds a wheel matching the runtime ABI
-# (python:3.14-slim in builder/runtime stages). The official rust image ships
-# without Python; installing Python from Debian Bookworm gives us 3.14, which
-# produces a cp314-tagged wheel — uninstallable on Python 3.12.
+# Use python:3.13-slim so maturin builds a wheel matching the runtime ABI
+# (python:3.13-slim in builder/runtime stages). The official rust image ships
+# without Python; the 3.13 base gives us the interpreter, which
+# produces a cp313-tagged wheel — uninstallable on Python 3.12.
 # Cross-compilation is unnecessary: buildx QEMU emulation makes ARM64 look
 # native, so the default Rust target is aarch64-unknown-linux-gnu.
-FROM python:3.15-slim AS rust-builder
+FROM python:3.13-slim AS rust-builder
 
 # Build toolchain: C compiler for pyo3/numpy link, pkg-config/libssl for pyo3,
 # curl for rustup.
@@ -25,7 +25,7 @@ RUN curl --retry 3 --retry-delay 5 --connect-timeout 30 \
      --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
 ENV PATH="/root/.cargo/bin:${PATH}"
 
-# Install maturin via pip (python:3.14-slim ships with pip pre-installed).
+# Install maturin via pip (python:3.13-slim ships with pip pre-installed).
 RUN --mount=type=cache,target=/root/.cache/pip \
     pip install maturin
 
@@ -59,7 +59,7 @@ FROM rust-builder AS wheel-source
 # on every build. We deliberately DROP UV_COMPILE_BYTECODE here — bytecode
 # compilation of 15k files took 13m on ARM64 QEMU. .pyc is generated lazily
 # on first import instead; runtime cost is negligible vs build cost.
-FROM python:3.15-slim AS builder
+FROM python:3.13-slim AS builder
 
 COPY --from=ghcr.io/astral-sh/uv:0.10.0 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=0
@@ -78,7 +78,7 @@ RUN uv pip install --python /app/.venv/bin/python --no-deps /wheels/features_eng
 
 
 # Stage 2: Runtime image — uses .venv pre-built by builder stage.
-FROM python:3.15-slim AS runtime
+FROM python:3.13-slim AS runtime
 
 # apt cache mount reuses downloaded lists between pipeline runs.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \

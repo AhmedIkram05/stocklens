@@ -1,11 +1,11 @@
 # Airflow container for StockLens weekly retraining DAG.
-# Uses Python 3.15 with ML deps installed directly.
+# Uses Python 3.13 with ML deps installed directly.
 # Backend source is copied into the image so PythonOperator can import
 # ml.pipeline, drift modules, etc. — no Docker-in-Docker.
 # Multi-stage: rust-builder compiles features_engine (PyO3), final installs wheel.
 
 # Stage 0: Rust native module builder (features_engine)
-FROM python:3.15-slim AS rust-builder
+FROM python:3.13-slim AS rust-builder
 
 # Build toolchain: pkg-config for pyo3/numpy link, libssl for pyo3,
 # ca-certificates/curl for rustup. Mirrors the backend Dockerfile's
@@ -35,7 +35,7 @@ FROM rust-builder AS wheel-source
 
 
 # Stage 1: Final Airflow image
-FROM python:3.15-slim
+FROM python:3.13-slim
 
 ENV AIRFLOW_HOME=/opt/airflow
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -82,7 +82,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     'httpx>=0.28.1' \
     'evidently>=0.7' \
     'boto3>=1.43.0' \
-    'apache-airflow>=3.3.0' \
+    'apache-airflow>=3.4.0' \
     'apache-airflow-providers-standard>=1.0.0' \
     'apache-airflow-providers-postgres>=5.0.0' \
     'apache-airflow-providers-fab>=1.0.0' \
