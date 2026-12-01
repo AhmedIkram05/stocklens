@@ -18,6 +18,7 @@ from torch.utils.data import DataLoader
 
 from ml.config import ML_CONFIG
 from ml.model import GlobalLSTM
+from ml.utils import temporary_path
 
 logger = logging.getLogger(__name__)
 
@@ -316,7 +317,7 @@ def _compute_confusion_matrix(
 def plot_confusion_matrix(
     cm: np.ndarray,
     class_names: tuple[str, ...] = ML_CONFIG.CLASS_NAMES,
-    save_path: str = "/tmp/confusion_matrix.png",
+    save_path: str | None = None,
 ) -> str:
     """Plot and save confusion matrix.
 
@@ -328,6 +329,8 @@ def plot_confusion_matrix(
     Returns:
         Path to the saved plot.
     """
+    if save_path is None:
+        save_path = temporary_path(".png")
     import matplotlib
 
     matplotlib.use("Agg")
@@ -361,6 +364,8 @@ def plot_confusion_matrix(
                 color="white" if cm[i, j] > cm.max() / 2 else "black",
             )
 
+    if save_path is None:
+        save_path = temporary_path(".png")
     plt.tight_layout()
     plt.savefig(save_path, dpi=100, bbox_inches="tight")
     plt.close()
@@ -370,7 +375,7 @@ def plot_confusion_matrix(
 def plot_loss_curves(
     train_losses: list[float],
     val_losses: list[float],
-    save_path: str = "/tmp/loss_curves.png",
+    save_path: str | None = None,
 ) -> str:
     """Plot and save training and validation loss curves.
 
