@@ -109,10 +109,8 @@ jobs:
           cache: npm
       - run: npm ci
       - name: npm audit
-        # Non-blocking by design: 22 pre-existing advisories (1 critical, 9 high —
-        # undici, and uuid/xcode via Expo) are tracked separately. Restore the hard
-        # failure once the dependency upgrades land.
-        run: npm audit --omit=dev || true
+        # Fail on new critical advisories; high/moderate remain tracked.
+        run: npm audit --omit=dev --audit-level=critical
 
   rust:
     name: Rust (features-engine)
