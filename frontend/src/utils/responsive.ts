@@ -7,15 +7,6 @@
 import { Dimensions } from 'react-native';
 
 /**
- * Current screen dimensions.
- *
- * Captured at module load: theme tokens derived from `scale()` do not rescale
- * on rotation. Layout code that must react to a resize should read
- * `useWindowDimensions()` directly (FE-L49).
- */
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
-
-/**
  * Base dimensions (iPhone X reference)
  */
 const BASE_WIDTH = 375;
@@ -29,15 +20,19 @@ const TABLET_WIDTH_THRESHOLD = 768;
 /**
  * Tablet scaling multiplier (0.45 for tablets, 1.0 for phones)
  */
-const TABLET_SCALE_MULTIPLIER = SCREEN_WIDTH >= TABLET_WIDTH_THRESHOLD ? 0.45 : 1;
+const tabletMultiplier = (width: number) => (width >= TABLET_WIDTH_THRESHOLD ? 0.45 : 1);
 
-/** Scale a base size proportionally to the device width. */
-export const scale = (size: number) =>
-  Math.round((SCREEN_WIDTH / BASE_WIDTH) * TABLET_SCALE_MULTIPLIER * size);
+/** Scale a base size proportionally to the current device width. */
+export const scale = (size: number) => {
+  const { width } = Dimensions.get('window');
+  return Math.round((width / BASE_WIDTH) * tabletMultiplier(width) * size);
+};
 
-/** Scale a base size proportionally to the device height. */
-export const verticalScale = (size: number) =>
-  Math.round((SCREEN_HEIGHT / BASE_HEIGHT) * TABLET_SCALE_MULTIPLIER * size);
+/** Scale a base size proportionally to the current device height. */
+export const verticalScale = (size: number) => {
+  const { height, width } = Dimensions.get('window');
+  return Math.round((height / BASE_HEIGHT) * tabletMultiplier(width) * size);
+};
 
 /** Moderate scaling: interpolate between base size and full scale by `factor`. */
 export const moderateScale = (size: number, factor = 0.5) =>
