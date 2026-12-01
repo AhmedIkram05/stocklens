@@ -6,6 +6,8 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: jest.fn((obj) => obj.ios || obj.default) },
 }));
 
+import { Dimensions } from 'react-native';
+
 import { scale, verticalScale, moderateScale, cap } from '@/utils/responsive';
 
 describe('responsive utils', () => {
@@ -19,6 +21,14 @@ describe('responsive utils', () => {
 
     it('returns integer values', () => {
       expect(Number.isInteger(scale(10.5))).toBe(true);
+    });
+
+    it('recomputes when the window resizes', () => {
+      const get = Dimensions.get as jest.Mock;
+      get.mockReturnValueOnce({ width: 375, height: 812, scale: 2, fontScale: 1 });
+      expect(scale(100)).toBe(100);
+      get.mockReturnValueOnce({ width: 768, height: 1024, scale: 2, fontScale: 1 });
+      expect(scale(100)).toBe(92);
     });
   });
 
