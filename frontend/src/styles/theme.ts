@@ -12,61 +12,69 @@ import { scale, moderateScale } from '../utils/responsive';
  * Values scale proportionally based on device width
  */
 export const spacing = {
-  xs: scale(4),
-  sm: scale(8),
-  md: scale(12),
-  lg: scale(16),
-  xl: scale(24),
-  xxl: scale(32),
-} as const;
+  get xs() {
+    return scale(4);
+  },
+  get sm() {
+    return scale(8);
+  },
+  get md() {
+    return scale(12);
+  },
+  get lg() {
+    return scale(16);
+  },
+  get xl() {
+    return scale(24);
+  },
+  get xxl() {
+    return scale(32);
+  },
+};
 
 /**
  * sizes - Common UI element dimensions
  *
  * Values use moderateScale() for balanced sizing across devices
- *
- * Controls:
- * - controlSm (36px): Small buttons, compact inputs
- * - controlMd (44px): Standard touch targets (iOS/Android guideline)
- * - controlLg (56px): Large primary actions
- *
- * Avatars:
- * - avatarSm (40px): List item avatars
- * - avatarMd (56px): Profile avatars
- *
- * Usage:
- * height: sizes.controlMd, width: sizes.avatarSm
  */
 export const sizes = {
-  controlSm: Math.round(moderateScale(36)),
-  controlMd: Math.round(moderateScale(44)),
-  controlLg: Math.round(moderateScale(56)),
-  avatarSm: Math.round(scale(40)),
-  avatarMd: Math.round(scale(56)),
-} as const;
+  get controlSm() {
+    return Math.round(moderateScale(36));
+  },
+  get controlMd() {
+    return Math.round(moderateScale(44));
+  },
+  get controlLg() {
+    return Math.round(moderateScale(56));
+  },
+  get avatarSm() {
+    return Math.round(scale(40));
+  },
+  get avatarMd() {
+    return Math.round(scale(56));
+  },
+};
 
 /**
  * radii - Border radius scale
  *
  * Values use moderateScale() with minimum thresholds for small devices
- *
- * Scale:
- * - sm (6-8px): Subtle rounding, buttons, inputs
- * - md (8-12px): Default card rounding
- * - lg (12-16px): Large cards, modals
- * - xl (16-24px): Hero elements, featured cards
- * - pill (999px): Fully rounded (badges, pills)
- *
- * Usage:
- * borderRadius: radii.md, borderRadius: radii.pill
  */
 export const radii = {
-  sm: Math.max(6, Math.round(moderateScale(8))),
-  md: Math.max(8, Math.round(moderateScale(12))),
-  lg: Math.max(12, Math.round(moderateScale(16))),
-  xl: Math.max(16, Math.round(moderateScale(24))),
+  get sm() {
+    return Math.max(6, Math.round(moderateScale(8)));
+  },
+  get md() {
+    return Math.max(8, Math.round(moderateScale(12)));
+  },
+  get lg() {
+    return Math.max(12, Math.round(moderateScale(16)));
+  },
+  get xl() {
+    return Math.max(16, Math.round(moderateScale(24)));
+  },
   pill: 999,
-} as const;
+};
 
 /**
  * breakpoints - Device width breakpoints
@@ -111,59 +119,48 @@ export const breakpoints = {
  * ...typography.body, fontSize: typography.pageTitle.fontSize
  */
 export const typography = {
-  display: {
-    fontSize: moderateScale(48),
-    fontWeight: '700',
+  get display(): TextStyle {
+    return { fontSize: moderateScale(48), fontWeight: '700' };
   },
-  pageTitle: {
-    fontSize: moderateScale(34),
-    fontWeight: '700',
+  get pageTitle(): TextStyle {
+    return { fontSize: moderateScale(34), fontWeight: '700' };
   },
-  pageSubtitle: {
-    fontSize: moderateScale(20),
-    fontStyle: 'italic',
-    lineHeight: Math.round(moderateScale(26)),
+  get pageSubtitle(): TextStyle {
+    return {
+      fontSize: moderateScale(20),
+      fontStyle: 'italic',
+      lineHeight: Math.round(moderateScale(26)),
+    };
   },
-  sectionTitle: {
-    fontSize: moderateScale(22),
-    fontWeight: '700',
+  get sectionTitle(): TextStyle {
+    return { fontSize: moderateScale(22), fontWeight: '700' };
   },
-  subtitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '500',
+  get subtitle(): TextStyle {
+    return { fontSize: moderateScale(18), fontWeight: '500' };
   },
-  metric: {
-    fontSize: moderateScale(32),
-    fontWeight: '700',
+  get metric(): TextStyle {
+    return { fontSize: moderateScale(32), fontWeight: '700' };
   },
-  metricSm: {
-    fontSize: moderateScale(18),
-    fontWeight: '700',
+  get metricSm(): TextStyle {
+    return { fontSize: moderateScale(18), fontWeight: '700' };
   },
-  body: {
-    fontSize: moderateScale(16),
-    fontWeight: '400',
+  get body(): TextStyle {
+    return { fontSize: moderateScale(16), fontWeight: '400' };
   },
-  bodyStrong: {
-    fontSize: moderateScale(16),
-    fontWeight: '600',
+  get bodyStrong(): TextStyle {
+    return { fontSize: moderateScale(16), fontWeight: '600' };
   },
-  caption: {
-    fontSize: moderateScale(14),
-    fontWeight: '400',
+  get caption(): TextStyle {
+    return { fontSize: moderateScale(14), fontWeight: '400' };
   },
-  captionStrong: {
-    fontSize: moderateScale(14),
-    fontWeight: '600',
+  get captionStrong(): TextStyle {
+    return { fontSize: moderateScale(14), fontWeight: '600' };
   },
-  button: {
-    fontSize: moderateScale(16),
-    fontWeight: '600',
+  get button(): TextStyle {
+    return { fontSize: moderateScale(16), fontWeight: '600' };
   },
-  overline: {
-    fontSize: moderateScale(12),
-    fontWeight: '500',
-    letterSpacing: 1,
+  get overline(): TextStyle {
+    return { fontSize: moderateScale(12), fontWeight: '500', letterSpacing: 1 };
   },
 } satisfies Record<string, TextStyle>;
 
