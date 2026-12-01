@@ -1,7 +1,7 @@
 # Stage 0: Rust native module builder (features-engine)
 # Use python:3.13-slim so maturin builds a wheel matching the runtime ABI
 # (python:3.13-slim in builder/runtime stages). The official rust image ships
-# without Python; installing Python from Debian Bookworm gives us 3.13, which
+# without Python; the 3.13 base gives us the interpreter, which
 # produces a cp313-tagged wheel — uninstallable on Python 3.12.
 # Cross-compilation is unnecessary: buildx QEMU emulation makes ARM64 look
 # native, so the default Rust target is aarch64-unknown-linux-gnu.
