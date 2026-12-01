@@ -52,6 +52,12 @@ variable "ml_training_image" {
   default     = ""
 }
 
+variable "enable_sagemaker_endpoint" {
+  description = "Create the always-on SageMaker prediction endpoint (cost: instance runs 24/7)"
+  type        = bool
+  default     = false
+}
+
 variable "sagemaker_image" {
   description = "ECR image tag for the ARM64 SageMaker serving container (e.g., account.dkr.ecr.eu-west-2.amazonaws.com/stocklens-dev:sagemaker-latest)"
   type        = string
