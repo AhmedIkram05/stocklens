@@ -27,7 +27,6 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -640,12 +639,9 @@ async def run_phase2() -> dict[str, Any]:
             }
         )
         phase2_path = temporary_path(".json")
-        try:
-            with open(phase2_path, "w") as f:
-                json.dump(results, f, indent=2, default=str)
-            mlflow_mgr.log_artifact(phase2_path, artifact_path="hpo")
-        finally:
-            os.unlink(phase2_path)
+        with open(phase2_path, "w") as f:
+            json.dump(results, f, indent=2, default=str)
+        mlflow_mgr.log_artifact(phase2_path, artifact_path="hpo")
     finally:
         mlflow_mgr.end_run()
 
@@ -679,12 +675,9 @@ def _log_trial_history(mlflow_mgr: MLflowManager, study: optuna.Study) -> None:
         if t.state != optuna.trial.TrialState.RUNNING
     ]
     path = temporary_path(".json")
-    try:
-        with open(path, "w") as f:
-            json.dump(trial_data, f, indent=2, default=str)
-        mlflow_mgr.log_artifact(path, artifact_path="hpo")
-    finally:
-        os.unlink(path)
+    with open(path, "w") as f:
+        json.dump(trial_data, f, indent=2, default=str)
+    mlflow_mgr.log_artifact(path, artifact_path="hpo")
 
 
 def _load_best_hps(path: Path = BEST_HPS_PATH) -> dict[str, Any] | None:
