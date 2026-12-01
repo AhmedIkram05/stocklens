@@ -18,6 +18,7 @@ data "aws_caller_identity" "current" {}
 # Reuses the same ECR image as the ECS Fargate task, but overrides
 # the entrypoint to the SageMaker serving handler (backend/sagemaker/serve.py).
 
+# checkov:skip=CKV_AWS_370:The model downloads model.tar.gz from S3 at startup
 resource "aws_sagemaker_model" "prediction" {
   count = var.enable_sagemaker_endpoint ? 1 : 0
   name  = "${var.app_name}-prediction-model-${var.environment}"
