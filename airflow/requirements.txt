@@ -1,7 +1,7 @@
 # Test/support minimums for CI DAG tests. The Dockerfile is the runtime
 # source of truth; keep these floors aligned with its Layer 2.
 apache-airflow>=3.4.0
-apache-airflow-providers-standard>=1.0.0
+apache-airflow-providers-standard>=1.22.0
 apache-airflow-providers-postgres>=7.1.2
 apache-airflow-providers-fab>=3.11.1
 apache-airflow-providers-amazon>=9.0.0
