@@ -1,6 +1,6 @@
 # Stage 1: Rust native module builder
 # Use same Python version as runtime to ensure ABI-compatible wheel (cp313)
-FROM python:3.13-slim AS rust-builder
+FROM python:3.15-slim AS rust-builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
@@ -36,7 +36,7 @@ RUN --mount=type=cache,target=/src/target,sharing=locked \
 
 
 # Stage 2: Build Python dependencies with uv
-FROM python:3.13-slim AS builder
+FROM python:3.15-slim AS builder
 
 # Disable .pyc compilation — saves ~30% temp disk during build for 15k files.
 # .pyc is generated lazily on first import; fine for batch training jobs.
@@ -67,7 +67,7 @@ COPY --from=rust-builder /wheels /wheels
 RUN uv pip install --python /app/.venv/bin/python --no-deps /wheels/features_engine*.whl
 
 # Stage 3: Runtime image — same interpreter as the builder, so the venv works.
-FROM python:3.13-slim AS runtime
+FROM python:3.15-slim AS runtime
 
 # ECS GPU tasks need the NVIDIA runtime to expose the host driver.
 ENV NVIDIA_VISIBLE_DEVICES=all \
