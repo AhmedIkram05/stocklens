@@ -4,7 +4,9 @@
  *
  * Manual pre-requisites before first apply:
  *   1. Run scripts/bootstrap-state.sh <env> <region> to create S3 backend.
- *   2. An ACM certificate for the domain (add HTTPS listener once ready).
+ *   2. An ACM certificate for the domain (HTTPS listener is wired via
+ *      enable_https/certificate_arn in variables.tf, modules/compute and
+ *      modules/network; supply a certificate ARN to switch it on).
  *   3. A hosted zone in Route53 (or external DNS) pointed at the ALB.
  *
  * VPC and subnets are created by the VPC module unless existing IDs are

@@ -1,5 +1,7 @@
 # ADR 006: Champion Model Delivery — S3 Bootstrap over MLflow-Runtime Load
 
+> Status: Implemented (Dockerfile ENTRYPOINT bootstrap + `CHAMPION_S3_URI`).
+
 **Date:** 2026-07-08
 **Status:** Accepted
 **Phase:** 5 — Production Deployment

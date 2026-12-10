@@ -1,5 +1,7 @@
 # ADR 003: Hybrid Cache Strategy — PostgreSQL for OHLCV, Redis for Quotes
 
+> Status: Implemented.
+
 **Date:** 2026-06-30
 **Status:** Accepted
 **Phase:** 2 — Market Data Layer

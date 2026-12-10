@@ -1,5 +1,7 @@
 # Phase 1 — Backend Foundation + Auth + OCR Migration
 
+> **Status, 2026-12-10: Historical plan.** Draft retained as record; its `db.t3.micro` choice is superseded by `db.t4g.micro` in Terraform. Do not use as current instructions.
+
 > **Parent document:** [MASTER_PLAN.md](MASTER_PLAN.md) > **Status:** Draft
 > **Goal:** Eliminate Firebase and Node.js. FastAPI + PostgreSQL is the single backend. All existing app functionality ported and improved.
 > **Depends on:** Nothing (greenfield backend — existing Firebase app runs in parallel until cutover)

@@ -1,6 +1,6 @@
 # StockLens MCP - Model Context Protocol Server
 
-Exposes StockLens's **16 canonical tools + 2 resources + 1 prompt** as a unified **MCP Server** with **Streamable HTTP + OAuth 2.1 PKCE RS256/JWKS**, mounted on the existing FastAPI. **Single source of truth**: `src/agent/tools.py` → `src/mcp/tools_adapter.py` (no duplication). **Dual-version** (2025-06-18 + 2026-07-28 stateless) — see [Protocol Support](#protocol-support--dual-version-2025-06-18--2026-07-28).
+Exposes StockLens's **16 canonical tools + 2 resources + 1 prompt** as a unified **MCP Server** with **Streamable HTTP + OAuth 2.1 PKCE RS256/JWKS**, mounted on the existing FastAPI. The transport is a hand-built FastAPI JSON-RPC server with **no MCP SDK dependency**. **Single source of truth**: `src/agent/tools.py` → `src/mcp/tools_adapter.py` (no duplication). **Dual-version** (2025-06-18 + 2026-07-28 stateless) — see [Protocol Support](#protocol-support--dual-version-2025-06-18--2026-07-28). Rate limit: **120/minute** on `POST /mcp` (`RATE_LIMIT_MCP` in `backend/src/config.py`).
 
 > **LAAD context:** LAAD ships an unauthenticated stdio MCP (tools only). StockLens is the enterprise complement: **Streamable HTTP (2025-06-18 + 2026-07-28 stateless) + RS256/JWKS + resources/prompts + real OAuth discovery (CIMD + RFC 9207 issuer validation)** — _"basic vs authenticated, full-spec"_ — deliberately not redundant.
 
@@ -29,20 +29,20 @@ Single source:
        InjectedState(user_id/portfolio_id)      strip injected → inputSchema / uriTemplate    ainvoke bridge
 ```
 
-## Files (3 new, 3 edits — ponytail, 93 tests, dual-version 2025-06-18 + 2026-07-28)
+## Files (3 new, 3 edits — minimal scope, 165 tests collected 2026-12-10, dual-version 2025-06-18 + 2026-07-28)
 
 ```
 backend/src/mcp/__init__.py
 backend/src/mcp/auth.py          — OAuth AS + JWKS: well-known (8414/9728/7517), authorize (iss + CIMD), token (RS256+HS256 dual), revoke, verify
 backend/src/mcp/tools_adapter.py — Tool schema stripping + ainvoke + resources (portfolio://holdings/summary) + prompts (analyze-portfolio)
-backend/src/mcp/server.py        — Router: server/discover + version gate (-32022), initialize (legacy), tools/list, tools/call, resources/list, resources/read, prompts/list, prompts/get, ping + SSE, SDK fallback
+backend/src/mcp/server.py        — Router: server/discover + version gate (-32022), initialize (legacy), tools/list, tools/call, resources/list, resources/read, prompts/list, prompts/get, ping + SSE (hand-built JSON-RPC; no SDK)
 backend/src/config.py            (+ MCP_ENABLED, OAUTH_*, MCP_JWT_*)
 backend/src/main.py              (+ mcp_router mount, 8 lines)
 backend/pyproject.toml           (+ authlib, cryptography)
-backend/tests/test_mcp_server.py      (35 tests)
-backend/tests/test_mcp_tools_adapter.py (16 tests)
-backend/tests/test_mcp_auth.py        (25 tests)
-.github/workflows/ci.yml         (regular Backend Tests & Coverage runs all 67 MCP tests — smoke removed, ponytail)
+backend/tests/test_mcp_server.py      (part of 165 collected across 5 test_mcp_* files, 2026-12-10)
+backend/tests/test_mcp_tools_adapter.py (part of the same 165)
+backend/tests/test_mcp_auth.py        (part of the same 165)
+.github/workflows/ci.yml         (regular Backend Tests & Coverage runs all 165 MCP tests — smoke removed, minimal scope)
 ```
 
 ## OAuth 2.1 PKCE + RS256/JWKS Flow
@@ -86,13 +86,13 @@ Serves **both** the initialize-based 2025-06-18 protocol and the **stateless 202
 - **Prompts:** `get_mcp_prompts()` → 1 (`analyze-portfolio` with `focus`), `get_prompt(name, args, user_id)` → `{"messages":[{"role":"user","content":{"type":"text","text":"Analyze portfolio …"}}]}` (pre-fetches summary)
 - Portfolio resolution mirrors `AgentService._resolve_portfolio_id` (oldest if omitted)
 
-## Verification — 93 tests, 80% src/mcp
+## Verification — 165 tests collected (2026-12-10), 80% src/mcp
 
 ```bash
-# Unit + integration (postgres_test + redis)
-PYTHONPATH=backend backend/.venv/bin/python -m pytest tests/test_mcp_* -v --cov=src.mcp  # 93 passed, 80%
+# Unit + integration (postgres_test + redis); 165 collected across 5 test_mcp_* files on 2026-12-10
+PYTHONPATH=backend backend/.venv/bin/python -m pytest tests/test_mcp_* -v --cov=src.mcp  # 165 collected, 80%
 
-# Inspector (live)
+# Inspector (local run)
 npx @modelcontextprotocol/inspector
 # → http://localhost:8000/mcp → auto-discovers .well-known (protected-resource, authorization-server, jwks.json)
 #   authorize (email/password+PKCE) → initialize (tools+resources+prompts) → tools/list 16 → resources/list 2 → prompts/list 1 → tools/call
@@ -107,11 +107,11 @@ curl -s -X POST http://localhost:8000/mcp -H "Authorization: Bearer $TOKEN" -H "
   -d '{"jsonrpc":"2.0","id":1,"method":"server/discover","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientInfo":{"name":"curl","version":"0"},"io.modelcontextprotocol/clientCapabilities":{}}}}'
 ```
 
-Evidence: `docs/mcp-evidence/inspector-trace.json` (9.9K, RS256 `kid`, 4 PNGs), `inspector.log`, `claude-desktop-config.json`; **PNGs:** `assets/demos/mcp-tools-list.png` (90K), `mcp-tool-call.png` (68K), `mcp-401.png` (81K), `mcp-jwks-resources.png` (85K); CI: `Backend Tests & Coverage` already runs all 93 MCP tests (smoke step removed — regular runner covers, 90% gate).
+Evidence: `docs/mcp-evidence/inspector.log` only (the trace JSON and Claude Desktop config are not in this repo; RS256 `kid` verified in the recorded run), 4 PNGs: `assets/demos/mcp-tools-list.png` (87K), `mcp-tool-call.png` (67K), `mcp-401.png` (73K), `mcp-jwks-resources.png` (76K); CI: `Backend Tests & Coverage` already runs all 165 MCP tests collected 2026-12-10 (smoke step removed — the regular runner covers them under the CI backend gate, `--cov=src --cov-fail-under=90`).
 
 ## CV Bullet (maximised)
 
-> **StockLens** — _MCP enterprise server rewrite:_ exposed **16 tools + 2 resources + 1 prompt** via **self-built MCP (Python SDK 1.12, Streamable HTTP, OAuth 2.1 PKCE RS256/JWKS, RFC 8414/9728/7517)** mounted on FastAPI — **0 duplication** (LangChain adapter), **93 tests, 80% cov**, **dual-version protocol (stateless 2026-07-28 `server/discover` + legacy 2025-06-18 initialize)**, **CIMD client registration + RFC 9207 issuer validation + 401 scope guidance**, dual RS256/HS256 decode, verified **Inspector + Claude Desktop** (JWKS, resources/prompts, trace JSON + 4 screenshots) — **authenticated upgrade over stdio unauthenticated**
+> **StockLens** — _MCP enterprise server rewrite:_ exposed **16 tools + 2 resources + 1 prompt** via **self-built MCP (hand-built FastAPI JSON-RPC, no SDK dependency, Streamable HTTP, OAuth 2.1 PKCE RS256/JWKS, RFC 8414/9728/7517)** mounted on FastAPI — **0 duplication** (LangChain adapter), **165 tests collected (2026-12-10), 80% cov**, **dual-version protocol (stateless 2026-07-28 `server/discover` + legacy 2025-06-18 initialize)**, **CIMD client registration + RFC 9207 issuer validation + 401 scope guidance**, dual RS256/HS256 decode, verified **Inspector + Claude Desktop** (JWKS, resources/prompts, 4 screenshots) — **authenticated upgrade over stdio unauthenticated**
 
 ## Security Checklist
 
@@ -120,12 +120,12 @@ Evidence: `docs/mcp-evidence/inspector-trace.json` (9.9K, RS256 `kid`, 4 PNGs), 
 - [x] Refresh rotation + stolen-token revoke-all
 - [x] RFC 9207 issuer validation: `iss` in authorize responses + `authorization_response_iss_parameter_supported` in AS metadata (strict string comparison, no normalisation)
 - [x] CIMD (draft-ietf-oauth-client-id-metadata-document): HTTPS-URL `client_id` → fetched doc, `redirect_uri` must be listed, SSRF guard (private/loopback/link-local/reserved blocked via resolved IPs), in-memory TTL cache
-- [x] `WWW-Authenticate` with `resource_metadata` + `scope="mcp:tools"` guidance, JWT blacklist `bl:*`, `60/min` on `/mcp`
+- [x] `WWW-Authenticate` with `resource_metadata` + `scope="mcp:tools"` guidance, JWT blacklist `bl:*`, `120/min` on `/mcp`
 - [x] Stateless 2026-07-28: `server/discover`, −32022 unsupported version, per-request `_meta`, no protocol sessions
 - [ ] mTLS / per-scope (`portfolio:read` vs `market:read`) enforcement (next rung)
 
 ## Evidence to capture (for recruiters)
 
-- `docs/mcp-evidence/inspector-trace.json` + `inspector.log` + `claude-desktop-config.json`
+- `docs/mcp-evidence/inspector.log`
 - `assets/demos/mcp-*.png` (4 PNGs)
-- CI: regular `Backend Tests & Coverage` — 67 MCP tests already in main suite (no separate smoke, ponytail)
+- CI: regular `Backend Tests & Coverage` — 165 MCP tests collected 2026-12-10 already in main suite (no separate smoke, minimal scope)

@@ -1,5 +1,7 @@
 # Phase 5 — Production Deployment: FastAPI Serving on AWS ECS Fargate
 
+> **Status, 2026-12-10: Historical plan.** Its budget, serverless and runtime claims are superseded by ADR-006/009 and the Terraform defaults. Do not use as current instructions.
+
 > **Status:** Draft (pending planner + code-architect review)
 > **Last updated:** 2026-07-08
 > **Depends on:** Phase 4 (MLOps: retraining DAG, drift detection, champion model, prediction logging)

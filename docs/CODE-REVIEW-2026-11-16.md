@@ -1,5 +1,7 @@
 # StockLens — Full Code Review (16 Nov 2026)
 
+> **Status, 2026-12-10: Historical plan.** Snapshot retained as record; `docs/REMEDIATION-STATUS.md` adds INF-H3-blocked plus the LOW tail beyond its "all closed except INF-H1" header. Do not use as current instructions.
+
 Review of `HEAD 481d94d` (clean working tree). Five independent read-only review passes:
 backend core (API/db/auth/graphql/mcp), backend domain services, ML + Airflow, frontend
 (Expo/RN), and infrastructure/CI/dependencies.

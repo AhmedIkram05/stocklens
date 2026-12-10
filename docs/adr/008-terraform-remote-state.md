@@ -1,8 +1,31 @@
 # ADR 008: Terraform Remote State (S3 + DynamoDB) Before Production Apply
 
+> Status: Implemented as amended — S3 `use_lockfile` with no DynamoDB; the original DynamoDB decision was not implemented.
+
 **Date:** 2026-07-08
-**Status:** Accepted
+**Status:** Accepted — amended 2026-10-18 (locking mechanism; see "Amendment" below)
 **Phase:** 5 — Production Deployment
+
+## Amendment (2026-10-18)
+
+The S3 backend was implemented as decided, **except** the locking mechanism. `terraform/main.tf`
+uses S3-native `use_lockfile = true` instead of a `dynamodb_table` key:
+
+```hcl
+backend "s3" {
+  bucket       = "stocklens-tfstate"
+  key          = "stocklens/production/terraform.tfstate"
+  region       = "eu-west-2"
+  use_lockfile = true   # S3 conditional-write lock, replaces dynamodb_table
+  encrypt      = true
+}
+```
+
+Terraform 1.10+ implements state locking as a conditional-write on `<key>.tflock`, which provides
+the same mutual exclusion as the DynamoDB table without the extra resource, its IAM surface, or a
+second service to bootstrap. `terraform/scripts/bootstrap-state.sh` therefore creates only the
+bucket; the DynamoDB lock table described below is **not** provisioned. All other decisions in this
+ADR stand.
 
 ## Context
 

@@ -1,5 +1,7 @@
 # Phase 3 — LSTM Directional Forecasting Implementation Plan
 
+> **Status, 2026-12-10: Historical plan.** Its MLflow `:5000`/SQLite setup is superseded (local `:5001`, production RDS metadata with S3 artifacts), and its HPO test-selection flaw was fixed in the R14 rebuild. Do not use as current instructions.
+
 > **Status:** Draft
 > **Last updated:** 2026-07-02
 > **Depends on:** Phase 2 (OHLCV data in PostgreSQL for 50+ S&P 500 tickers + portfolio tickers)

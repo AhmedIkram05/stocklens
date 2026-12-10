@@ -1,5 +1,7 @@
 # Remediation status — 2026-11-30
 
+> **Status, 2026-12-10: Historical plan.** Dated snapshot from November 2026, retained as record; run tests from the repo root per the Makefile, not from `frontend/`. Do not use as current instructions.
+
 All CRITICAL and HIGH findings from `docs/CODE-REVIEW-2026-11-16.md` are closed
 or explicitly blocked by an external dependency.
 

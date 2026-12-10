@@ -1,5 +1,7 @@
 # ADR 004: Separate `market` and `performance` Modules
 
+> Status: Implemented (later extended by `queries.py` / ADR-010).
+
 **Date:** 2026-06-30
 **Status:** Accepted
 **Phase:** 2 — Market Data Layer

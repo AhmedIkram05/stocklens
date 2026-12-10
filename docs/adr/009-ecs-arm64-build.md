@@ -1,12 +1,14 @@
 # ADR 009: Build Fargate Image for ARM64 (`linux/arm64`)
 
+> Status: Implemented (ARM64); its "$50/mo budget" rationale is superseded by the current $100 advisory budget.
+
 **Date:** 2026-07-08
 **Status:** Accepted
 **Phase:** 5 — Production Deployment
 
 ## Context
 
-`terraform/ecs.tf:43-46` forces `cpu_architecture = "ARM64"` on the Fargate task (Graviton — cheaper, better price/performance). However, `backend/Dockerfile` uses `python:3.14-slim` (and a Rust `maturin` build stage) which builds **amd64 by default** on most CI runners (GitHub-hosted x64 Linux). An amd64 image pushed to ECR and scheduled on an ARM64 task will fail to start (exec format error) — a silent, late-breaking deploy failure.
+`terraform/ecs.tf:43-46` forces `cpu_architecture = "ARM64"` on the Fargate task (Graviton — cheaper, better price/performance). However, `backend/Dockerfile` used `python:3.14-slim` at decision time; current stages use `python:3.15-slim` (and a Rust `maturin` build stage) which builds **amd64 by default** on most CI runners (GitHub-hosted x64 Linux). An amd64 image pushed to ECR and scheduled on an ARM64 task will fail to start (exec format error) — a silent, late-breaking deploy failure.
 
 ## Decision
 

@@ -1,5 +1,7 @@
 # Implementation Plan: Multi-Currency Support (Base = GBP)
 
+> **Status, 2026-12-10: Historical plan.** Implemented (`market/fx.py`, `cash_flows/`, migration 0008); acceptance boxes were not ticked at writing. Do not use as current instructions.
+
 ## Overview
 
 Stocks trade in USD/EUR/GBP but the app treats all money as homogeneous GBP, which
@@ -35,12 +37,17 @@ currency-agnostic).
 
 ## Schema Changes (Alembic migrations)
 
-There is **no migrations folder yet** — `run_migrations()` runs `alembic upgrade head`
-at startup, and `schema.py` is the autogenerate target. First migration must be hand-
-written (Alembic env not yet scaffolded under `migrations/`). Steps add columns + one
-new table + a data backfill.
+> **Status: shipped.** This plan was implemented as
+> `backend/alembic/versions/0008_currency_instruments_gbp.py`. The steps below are
+> retained as the record of what was designed; the "no migrations folder" and
+> "Alembic env not scaffolded" notes below describe the state of the repo _before_
+> that migration and no longer apply — `backend/alembic/` now holds 13 revisions.
 
-1. **New table `instruments`** (File: `backend/alembic/versions/0001_instruments.py`):
+Originally there was **no migrations folder** — `run_migrations()` runs
+`alembic upgrade head` at startup, and `schema.py` is the autogenerate target. The
+steps add columns + one new table + a data backfill.
+
+1. **New table `instruments`** (shipped in `0008_currency_instruments_gbp.py`):
    - `ticker` VARCHAR(10) PK, `currency` VARCHAR(3) NOT NULL DEFAULT 'GBP',
      `exchange` VARCHAR(20), `updated_at` timestamptz default now().
 2. **`transactions`** add columns: `currency` VARCHAR(3) NOT NULL DEFAULT 'GBP',
@@ -55,9 +62,9 @@ fx_rate_to_gbp=1, total_amount_gbp=total_amount;` (legacy rows assumed GBP).
    - Backfill: `UPDATE holdings SET average_cost_basis_gbp = average_cost_basis;`
 4. **`schema.py`** (File: `backend/src/database/schema.py`): mirror the 3 changes above
    into the `Table` definitions so future autogenerate diffs stay clean.
-5. **Alembic env** scaffold: create `backend/alembic/env.py` + `script.py.mako` if
-   absent (check first — `alembic.ini` exists but no `versions/`). If no env exists,
-   generate via `alembic init` then trim to asyncpg DSN from `settings.DATABASE_URL`.
+5. **Alembic env** scaffold: **done.** `backend/alembic/env.py` + `script.py.mako`
+   exist, and `versions/` holds 13 revisions numbered `0001`–`0011` plus two
+   auto-generated ones.
 
 ## Architecture Changes
 

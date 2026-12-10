@@ -1,5 +1,7 @@
 # Implementation Plan: LSTM as the sole future-return metric on Receipt Details
 
+> **Status, 2026-12-10: Historical plan.** Not implemented as planned (verified 2026-12-10): `projectionService.getCombinedProjection` still exists and is tested; decision pending.
+
 ## Overview
 
 On `ReceiptDetailsScreen` the "could become" (future) carousel currently shows an LSTM

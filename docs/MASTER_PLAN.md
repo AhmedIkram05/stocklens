@@ -1,5 +1,7 @@
 # StockLens — Master Implementation Plan
 
+> **Status, 2026-12-10: Historical plan.** Draft of 2026-06-26, superseded in its stack versions (Expo 56/RN 0.85), Haiku model choices, $120/$300 budget with anomaly detection, and serverless SageMaker claims; current truth is in `docs/deep-dives.md` and the code. Do not use as current instructions.
+
 > **Status:** Draft
 > **Last updated:** 2026-06-26
 > **Target:** Full-stack FinTech app — receipt OCR → investment analysis → portfolio tracking → ML forecasting → conversational agent

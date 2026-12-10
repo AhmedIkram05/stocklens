@@ -1,5 +1,7 @@
 # ADR 007: Removal of Phantom `BEDROCK_API_KEY` Secret
 
+> Status: Implemented (no `BEDROCK_API_KEY` in code).
+
 **Date:** 2026-07-08
 **Status:** Accepted
 **Phase:** 5 — Production Deployment

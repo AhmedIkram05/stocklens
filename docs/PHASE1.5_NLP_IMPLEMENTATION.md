@@ -1,5 +1,7 @@
 # Implementation Plan: NLP Cascade OCR System
 
+> **Status, 2026-12-10: Historical plan.** Haiku-era plan; the shipped cascade runs Bedrock Nova Lite (`backend/src/config.py`). Do not use as current instructions.
+
 ## Overview
 
 Add a confidence-gated cascade to the receipt OCR pipeline: fast regex parsing first, LLM escalation only when confidence is low. Per-field confidence scoring, discrepancy detection, background enrichment for slow LLM calls, and fuzzy merchant matching.

@@ -1,5 +1,7 @@
 # Phase 6 — LangGraph Conversational Finance Agent
 
+> **Status, 2026-12-10: Historical plan.** Its model table (Haiku 4.5) is superseded by the shipped Nova Lite/GLM judge configuration in `backend/src/config.py`; the Redis+RDS design is as built. Do not use as current instructions.
+
 > **Status:** Draft (pending review)
 > **Last updated:** 2026-07-13
 > **Depends on:** Phase 5 R1–R5 (ECS Fargate deployed), Phase 4 MLOps (drift monitoring, prediction pipeline)

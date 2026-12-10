@@ -1,6 +1,6 @@
 /**
  * sagemaker/main.tf
- * StockLens — SageMaker model, endpoint configuration (serverless),
+ * StockLens — SageMaker model, provisioned endpoint configuration,
  * and endpoint for the prediction inference container.
  *
  * The SageMaker endpoint is an alternate serving path for predictions.
