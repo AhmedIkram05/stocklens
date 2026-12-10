@@ -213,7 +213,7 @@ I left LangSmith tracing on by default. There is no tracing sample rate in the c
 
 I tracked every training run locally in MLflow, on port 5001 with a sqlite backend. In production, the Terraform variable defaults to the same v3.18.0 image.
 
-<p align="center"><video src="https://raw.githubusercontent.com/AhmedIkram05/stocklens/main/assets/demos/mlflow.mp4" controls preload="metadata" width="760"></video><br/><em>Recorded run: MLflow hyperparameters, loss curves and registered artefacts.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/be0095c0-f1a6-45db-bae7-ceb2c7a449ea" controls preload="metadata" width="760"></video><br/><em>Recorded run: MLflow hyperparameters, loss curves and registered artefacts.</em></p>
 
 One DAG carries the weekly loop (5 numbered stages plus a skip_retraining EmptyOperator sink on the no-new-data branch). It ingests the training universe. It branches on 14 day staleness. It trains a challenger on GPU. It runs drift detection (PSI, KS, JS plus Evidently to S3). Then it cleans up prediction_log over 90 days and drift_metrics over 365 days. prediction_log is not partitioned.
 
@@ -227,15 +227,15 @@ Below is an older recorded run of the estate walkthrough. The Terraform in this 
 
 CI runs 10 jobs in parallel. I recorded the capture below. The job count matches the CI/CD Pipeline table.
 
-<p align="center"><video src="https://raw.githubusercontent.com/AhmedIkram05/stocklens/main/assets/demos/ci_GHactions.mp4" controls preload="metadata" width="760"></video><br/><em>Recorded run: CI workflow, 10 jobs, lint, typecheck, test, security, rust, python, airflow, docker, iac, secrets.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/80cc63c5-773e-4244-a2c2-6befd21ea798" controls preload="metadata" width="760"></video><br/><em>Recorded run: CI workflow, 10 jobs, lint, typecheck, test, security, rust, python, airflow, docker, iac, secrets.</em></p>
 
 I recorded these deploy captures when the pipeline was switched on. Today both deploy and eval are switched off while I repair the OIDC role.
 
-<p align="center"><video src="https://raw.githubusercontent.com/AhmedIkram05/stocklens/main/assets/demos/deploy_GHactions.mp4" controls preload="metadata" width="760"></video><br/><em>Recorded run: deploy pipeline, build, scan, plan, approval, apply.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/9b16708e-114b-4dde-a050-82a014730fd6" controls preload="metadata" width="760"></video><br/><em>Recorded run: deploy pipeline, build, scan, plan, approval, apply.</em></p>
 
 I treat agent evaluation as a signal. I path filtered it to the agent code. It scores correctness and relevance with the judge named above. It blocks no merge.
 
-<p align="center"><video src="https://raw.githubusercontent.com/AhmedIkram05/stocklens/main/assets/demos/agent_eval_GHactions.mp4" controls preload="metadata" width="760"></video><br/><em>Recorded run: agent evaluation workflow against the golden dataset.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/498e66d6-90ce-434f-a84d-58ac30bfe413" controls preload="metadata" width="760"></video><br/><em>Recorded run: agent evaluation workflow against the golden dataset.</em></p>
 
 I left the test frame as it recorded itself. Frame 1 is a terminal crop from a recorded run showing 1,584 passed. Frame 2 shows the frontend run at 82 suites and 844 tests in frame. For collected counts today, see the tables above. Later runs collected more.
 
