@@ -1,5 +1,7 @@
 # StockLens — Remediation Log
 
+> **Status, 2026-12-10: Historical plan.** Historical ledger retained as record of what shipped. Do not use as current instructions.
+
 Running record of the work that closed `docs/CODE-REVIEW-2026-11-16.md`.
 The review itself is the findings register; this is what actually shipped.
 

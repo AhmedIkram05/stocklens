@@ -1,5 +1,7 @@
 # Implementation Plan: Frontend Agent Feature Integration
 
+> **Status, 2026-12-10: Historical plan.** Implemented in large part (`AgentChatScreen`, `ConversationHistoryScreen` ship); retained as record. Do not use as current instructions.
+
 > **Scope reduced to CV-impactful work only.**
 
 ---

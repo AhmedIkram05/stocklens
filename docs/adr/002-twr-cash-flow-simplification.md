@@ -1,5 +1,7 @@
 # ADR 002: TWR Cash Flow Simplification Using Transaction Data
 
+> Status: Superseded in part — an explicit `cash_flows` table/module shipped instead of inferring flows from BUY/SELL (as its own postscript records).
+
 **Date:** 2026-06-30
 **Status:** Accepted
 **Phase:** 2 — Market Data Layer

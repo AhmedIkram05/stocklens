@@ -1,0 +1,60 @@
+{
+  "$comment": "Headline evaluation results for the champion model. See PROVENANCE before quoting any number here.",
+
+  "champion": {
+    "version_label": "v24",
+    "label_source": "docs/TRACKER.md (R14 'LSTM Methodology Rebuild')",
+    "artifact": "model.pt + model_seed{0..4}.pt",
+    "model": "GlobalLSTM (PyTorch)",
+    "ensemble": "5-seed probability ensemble (seeds 42-46, mean of per-seed softmax probabilities)",
+    "n_parameters_source": "backend/ml/config.py ML_CONFIG (frozen champion hyperparameters)"
+  },
+
+  "dataset": {
+    "split": "chronological 70 / 15 / 15 with a 10-day purge embargo (horizon x 2)",
+    "sequence_length_days": 30,
+    "forecast_horizon_days": 5,
+    "n_features": 17,
+    "n_test_directional_windows": 2221,
+    "tickers_ingested": 7389,
+    "ohlcv_rows_ingested": 28200000,
+    "tickers_after_90d_recency_filter": 102,
+    "ohlcv_lookback_years": 10,
+    "$comment": "Ingest scale is a historical observation from the Kaggle bulk ingest (docs/TRACKER.md R14), not a config default. ml/config.py defaults to 53 dev tickers / 6 years."
+  },
+
+  "results": {
+    "directional_accuracy": 0.5317,
+    "directional_accuracy_n": 2221,
+    "chance_level": 0.5,
+    "baseline_hist_gradient_boosting": 0.5083,
+    "baseline_logistic_regression": 0.4906,
+    "lift_over_hgb_pp": 2.34,
+    "three_class_accuracy": 0.035,
+    "sharpe_long_only_10bps": 2.9,
+    "sharpe_long_short_10bps": 0.0,
+    "$comment": "sharpe_long_only_10bps is the approximate figure recorded in docs/TRACKER.md and docs/CONTEXT.md; it is a rounded value, not a full-precision measurement. sharpe_long_short_10bps is reported as approximately zero by design (abstention on FLAT dominates). three_class_accuracy ~3.5% is the documented abstention trade-off at margin 0."
+  },
+
+  "methodology": {
+    "directional_accuracy": "Correct-direction rate over test windows whose true label is UP or DOWN (FLAT excluded). Implemented in backend/ml/evaluate.py:87-93 as evaluate_from_probs().",
+    "chance_level": "50% -- this is a binary-style metric over directional windows, not the 33% three-class rate.",
+    "sharpe": "Real-return Sharpe on actual forward log returns (backend/ml/evaluate.py:185-262). Portfolio construction: (1) per ticker keep only non-overlapping windows (every FORECAST_HORIZON-th in date order); (2) equal-weight all windows ending on the same date; (3) keep every FORECAST_HORIZON-th portfolio date. Annualised by sqrt(252 / horizon). COST_BPS_ROUND_TRIP (10.0 bps) is charged once per active position.",
+    "retired_metrics": "The pre-R14 v22 champion's 'simulated Sharpe' used a fake +/-1% label proxy and its threshold was selected on the test set. Both are retired; see docs/TRACKER.md R14."
+  },
+
+  "provenance": {
+    "status": "TRANSCRIBED -- NOT REGENERATED",
+    "measured_on": "unknown (no run date was recorded with the original measurement)",
+    "source_documents": ["docs/TRACKER.md R14", "docs/CONTEXT.md 'Model Quality Limitations'"],
+    "why": "The champion's MLflow run, its .optuna/best_hps.json, and its raw evaluation output were never committed to this repository, so these figures cannot be re-derived from source at present. They are transcribed from the project's own engineering log, where they were recorded when the v24 champion was rebuilt.",
+    "verification": "The figures are internally consistent (53.17 - 50.83 = 2.34pp) and the methodology described above matches evaluate.py line-for-line. What cannot be verified from this repository is the test-set membership that produced them.",
+    "known_limitations": [
+      "Single chronological split. No walk-forward or multi-fold evaluation.",
+      "The hyperparameter search space was tuned against the same test split over several iterations; treat the headline number as optimistic.",
+      "No committed seed-level spread for the 5-seed ensemble.",
+      "The ingestion scale above is not reproducible from any script in backend/."
+    ],
+    "to_reproduce": "Run `python -m ml.pipeline` (backend/ml/pipeline.py) against a seeded OHLCV database and read the metrics it logs to MLflow. Promote via the paired McNemar gate in backend/ml/promotion_stats.py."
+  }
+}

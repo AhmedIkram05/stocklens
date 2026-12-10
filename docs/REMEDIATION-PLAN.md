@@ -1,5 +1,7 @@
 # Remediation Plan — 17 Nov → 9 Dec 2026
 
+> **Status, 2026-12-10: Historical plan.** Historical ledger retained as record; see `docs/REMEDIATION-LOG.md` for what shipped. Do not use as current instructions.
+
 > **Execution note:** the day-by-day ledger below is historical. Batches were merged area-by-area; see `docs/REMEDIATION-LOG.md` for what shipped and `docs/REMEDIATION-STATUS.md` for the live remainder.
 
 **Source:** `docs/CODE-REVIEW-2026-11-16.md`

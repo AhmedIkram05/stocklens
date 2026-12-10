@@ -1,5 +1,7 @@
 # Phase 2 — Market Data Layer Implementation Plan
 
+> **Status, 2026-12-10: Historical plan.** Draft of 2026-06-30; the core shipped, and the quote cache now lives in `market/quotes.py`. Do not use as current instructions.
+
 > **Status:** Draft
 > **Last updated:** 2026-06-30
 > **Depends on:** Phase 1 (schema, auth, portfolio+holding+transaction CRUD, test infra, receipts)

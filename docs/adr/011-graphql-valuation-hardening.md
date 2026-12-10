@@ -1,5 +1,7 @@
 # ADR 011: Server-Computed Portfolio Valuation, Deterministic Codegen, Request Limits
 
+> Status: Implemented (depth 10/aliases 50, limiters, CI drift step).
+
 **Date:** 2026-11-18
 **Status:** Accepted
 **Supersedes in part:** ADR-010 (adds a second subscription; the read-facade decision stands)

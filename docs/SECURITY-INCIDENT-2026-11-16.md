@@ -1,5 +1,7 @@
 # Security incident — committed credentials
 
+> **Status, 2026-12-10: Historical plan.** Closeout record, accurate at writing.
+
 **Date:** 2026-11-16
 **Trigger:** full code review, finding `INF-C1` / `INF-C3` / `FE-C1`
 **Status:** repository containment **done** · rotation **done (owner, 2026-11-16)** · history purge **optional — recommended skip**
@@ -56,7 +58,7 @@ grep -r 'OCR_SPACE_API_KEY' app.json frontend/src   # only the dead test may mat
 All items below were rotated by the owner on 2026-11-16. The commands remain as the
 runbook for the next time a value is exposed.
 
-**Verification note:** account `327936092014` / `eu-west-2` contains **no** `stocklens-*`
+**Verification note:** account `<aws-account-id>` / `eu-west-2` contains **no** `stocklens-*`
 secrets, so the leaked `tfstate` refers to a dev stack that is no longer present (or to a
 stack in another account/region). If any `stocklens-{db-password,jwt-secret,redis-pass,
 langsmith-api-key}-*` secret still exists outside the configured account, rotate it there
@@ -299,7 +301,7 @@ docker run --rm stocklens-airflow:check test ! -f /app/backend/.env
 ## 8. Closeout
 
 - **Rotation:** completed by the owner on 2026-11-16. The leaked values are revoked.
-- **AWS metadata check:** no `stocklens-*` secrets exist in account `327936092014` /
+- **AWS metadata check:** no `stocklens-*` secrets exist in account `<aws-account-id>` /
   `eu-west-2`; the state file references a torn-down dev stack.
 - **Scanner:** `gitleaks git --redact` reports no leaks. It cannot inspect inside the
   `tfplan` zip, and the historical `.env` commit remains allowlisted.

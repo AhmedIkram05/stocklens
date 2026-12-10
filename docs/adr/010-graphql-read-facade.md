@@ -1,5 +1,7 @@
 # ADR 010: GraphQL Read Facade over a Shared Read Layer
 
+> Status: Implemented, superseded in part by ADR-011.
+
 **Date:** ​2026-09-04
 **Status:** Accepted
 **Phase:** 7 — GraphQL Read Facade

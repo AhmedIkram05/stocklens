@@ -1,5 +1,7 @@
 # Goal: Tool Review — Phase 6 Agent Tools
 
+> **Status, 2026-12-10: Historical plan.** Review record at writing (19 tools then; `agent/tools.py` ships 16 `@tool` tools now). Do not use as current instructions.
+
 > Evaluates all 19 proposed agent tools against Phase 6 goals (analytical Q&A, no trade execution, streaming, graceful degradation, LLM-as-Judge eval).
 > **Date:** 2026-07-13
 

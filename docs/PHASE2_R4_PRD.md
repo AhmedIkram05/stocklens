@@ -1,5 +1,7 @@
 # Phase 2, Round 4 — PRD: Full Portfolio UX Frontend
 
+> **Status, 2026-12-10: Historical plan.** Draft of 2026-07-01, retained as record. Do not use as current instructions.
+
 > **Product Requirements Document** > **Project:** StockLens
 > **Phase:** 2 (Round 4)
 > **Status:** Draft

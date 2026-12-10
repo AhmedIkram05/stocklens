@@ -1,5 +1,7 @@
 # ADR 001: Synchronous yfinance wrapped in thread pool
 
+> Status: Implemented (sync yfinance via `run_in_executor`).
+
 **Date:** 2026-06-30
 **Status:** Accepted
 **Phase:** 2 — Market Data Layer

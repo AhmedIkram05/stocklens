@@ -1,5 +1,7 @@
 # Phase 4 — MLOps: Airflow Retraining + Evidently Drift Detection
 
+> **Status, 2026-12-10: Historical plan.** Its LocalExecutor/SQLite Airflow design is superseded by ECS Fargate with RDS-backed Airflow running one weekly DAG. Do not use as current instructions.
+
 > **Status:** Draft
 > **Last updated:** 2026-07-06
 > **Depends on:** Phase 3 (trained model pipeline, champion model, prediction endpoint)

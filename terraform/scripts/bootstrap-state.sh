@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# One-time Terraform remote-state bootstrap (the bucket + lock table cannot
-# use the remote backend themselves). Idempotent: safe to re-run.
-# No manual clicks — fully scripted.
+# One-time Terraform remote-state bootstrap (the bucket cannot use the remote
+# backend itself). Idempotent: safe to re-run. No manual clicks — fully scripted.
+#
+# Locking uses S3-native `use_lockfile = true` (terraform/main.tf), which writes a
+# `<key>.tflock` object. No DynamoDB lock table is created — see ADR-008.
 set -euo pipefail
 
 REGION="${TF_STATE_REGION:-eu-west-2}"
@@ -24,4 +26,4 @@ aws s3api put-bucket-encryption \
   --server-side-encryption-configuration \
   '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms"}}]}'
 
-echo "Remote state ready: s3://${BUCKET} (versioned+KMS, public access blocked)"
+echo "Remote state ready: s3://${BUCKET} (versioned+KMS, public access blocked, S3-native lockfile)"

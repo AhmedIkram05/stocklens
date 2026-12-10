@@ -1,8 +1,8 @@
 # Implementation Plan: MCP 2026-07-28 Stateless Migration + Auth Hardening
 
 > **Status: IMPLEMENTED (2026-08-29).** All three phases shipped — dual-version core
-> (server.py), auth hardening (auth.py), docs (docs/mcp.md + README) — with **93 MCP tests
-> green** in the full suite run. See docs/mcp.md → "Protocol Support — Dual-Version" for
+> (server.py), auth hardening (auth.py), docs (docs/mcp.md + README) — with **165 MCP tests
+> collected (2026-12-10)** in the full suite run. See docs/mcp.md → "Protocol Support — Dual-Version" for
 > the shipped behaviour.
 
 ## Overview
