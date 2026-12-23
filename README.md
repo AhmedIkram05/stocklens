@@ -45,8 +45,8 @@
 <p align="center">
 <table>
 <tr>
-<td><video src="https://github.com/user-attachments/assets/2d626dd7-2a60-479e-9e74-e6bbc3d71da2" controls preload="metadata" width="320"></video></td>
-<td><video src="https://github.com/user-attachments/assets/09724723-ff82-45ec-8b6e-3e8ce4541fe4" controls preload="metadata" width="320"></video></td>
+<td><video src="https://github.com/user-attachments/assets/fedd7c92-44fa-4570-acda-276b04470735" controls preload="metadata" width="320"></video></td>
+<td><video src="https://github.com/user-attachments/assets/5f355e72-c221-4262-b4fa-8c25dce3d328" controls preload="metadata" width="320"></video></td>
 </tr>
 </table>
 <em>Recorded Aug 2026. Left: scanning two receipts funds the portfolio. Right: I ask the agent a question in plain English and it answers from live portfolio tools.</em>
@@ -183,19 +183,19 @@ I start where a user starts. Scanning two receipts funds the portfolio. You can 
 
 Holdings update at weighted average cost basis. I compute sector exposure and performance against SPY server side, on the same screens.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/6f8ac564-21be-4965-847d-4dc83065ac54" controls preload="metadata" width="320"></video><br/><em>Recorded run: portfolio screens with holdings and exposure.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/5b84a402-6564-4732-a16d-38fc3ab796cd" controls preload="metadata" width="320"></video><br/><em>Recorded run: portfolio screens with holdings and exposure.</em></p>
 
 I use a secure store with a single in-flight refresh deduped across screens. I did the biometric unlock and dark mode in the same identity work. I did not add them later as a settings toggle.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/a0408e1d-283f-44b6-aa12-8e3a1089d18c" controls preload="metadata" width="320"></video><br/><em>Recorded run: signup, login, biometric unlock and dark mode.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/a21d6040-be74-498c-b3cc-e2716d6997ec" controls preload="metadata" width="320"></video><br/><em>Recorded run: signup, login, biometric unlock and dark mode.</em></p>
 
 For valuation, the home screen reads from the GraphQL facade. Writes stay on REST. You can see the split here. Totals are computed server side. There is no client side merge arithmetic.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/d2f2d4f8-ae43-4b96-8a96-f5733e443ea1" controls preload="metadata" width="320"></video><br/><em>Recorded run: summary screen and populated home screens.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/6bf01ca0-1574-457c-ad1d-186bd70439c3" controls preload="metadata" width="320"></video><br/><em>Recorded run: summary screen and populated home screens.</em></p>
 
 Backgrounding the app locks it after 5 seconds. Credentials stay on the device only, in SecureStore. To resume, the user must reauthenticate biometrically.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/35854565-dea4-475b-b098-7d00b2e1d351" controls preload="metadata" width="320"></video><br/><em>Recorded run: auto-lock on background, biometric reauthentication to resume.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/6d6de966-2127-4448-95e0-65ee2a474c93" controls preload="metadata" width="320"></video><br/><em>Recorded run: auto-lock on background, biometric reauthentication to resume.</em></p>
 
 ### AI agent and MCP
 
@@ -207,13 +207,13 @@ Below, the MCP Inspector carousel shows the same registry from the other side. Y
 
 I left LangSmith tracing on by default. There is no tracing sample rate in the code, so traces are not sampled down; the 10% rate is AGENT_EVAL_SAMPLE_RATE, which samples finished responses for eval feedback, a separate gate. The traces and eval results below come from that setup.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/6a49b8bf-f3a3-43e9-af9e-7f487298319a" controls preload="metadata" width="760"></video><br/><em>Recorded run: LangSmith traces and evaluation results for agent conversations.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/59fc4381-183f-4eb9-884d-9c701de6a4aa" controls preload="metadata" width="760"></video><br/><em>Recorded run: LangSmith traces and evaluation results for agent conversations.</em></p>
 
 ### MLflow, Airflow and AWS
 
 I tracked every training run locally in MLflow, on port 5001 with a sqlite backend. In production, the Terraform variable defaults to the same v3.18.0 image.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/be0095c0-f1a6-45db-bae7-ceb2c7a449ea" controls preload="metadata" width="760"></video><br/><em>Recorded run: MLflow hyperparameters, loss curves and registered artefacts.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/3dbd6927-ff85-49c5-8e2e-b522f639958b" controls preload="metadata" width="760"></video><br/><em>Recorded run: MLflow hyperparameters, loss curves and registered artefacts.</em></p>
 
 One DAG carries the weekly loop (5 numbered stages plus a skip_retraining EmptyOperator sink on the no-new-data branch). It ingests the training universe. It branches on 14 day staleness. It trains a challenger on GPU. It runs drift detection (PSI, KS, JS plus Evidently to S3). Then it cleans up prediction_log over 90 days and drift_metrics over 365 days. prediction_log is not partitioned.
 
@@ -221,21 +221,21 @@ One DAG carries the weekly loop (5 numbered stages plus a skip_retraining EmptyO
 
 Below is an older recorded run of the estate walkthrough. The Terraform in this repo is current. I tore down the estate it describes.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/e750980b-d7c9-4a75-bee4-59627b0568e2" controls preload="metadata" width="760"></video><br/><em>Recorded Aug 2026: AWS estate walkthrough, VPC, ECS Fargate ARM64, Multi-AZ RDS, ElastiCache, WAF.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/48372ef4-c404-474d-80fb-7df6f15d4c20" controls preload="metadata" width="760"></video><br/><em>Recorded Aug 2026: AWS estate walkthrough, VPC, ECS Fargate ARM64, Multi-AZ RDS, ElastiCache, WAF.</em></p>
 
 ### CI/CD and tests
 
 CI runs 10 jobs in parallel. I recorded the capture below. The job count matches the CI/CD Pipeline table.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/80cc63c5-773e-4244-a2c2-6befd21ea798" controls preload="metadata" width="760"></video><br/><em>Recorded run: CI workflow, 10 jobs, lint, typecheck, test, security, rust, python, airflow, docker, iac, secrets.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/3bed7c54-83bd-4c84-9277-930c261f8de1" controls preload="metadata" width="760"></video><br/><em>Recorded run: CI workflow, 10 jobs, lint, typecheck, test, security, rust, python, airflow, docker, iac, secrets.</em></p>
 
 I recorded these deploy captures when the pipeline was switched on. Today both deploy and eval are switched off while I repair the OIDC role.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/9b16708e-114b-4dde-a050-82a014730fd6" controls preload="metadata" width="760"></video><br/><em>Recorded run: deploy pipeline, build, scan, plan, approval, apply.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/02fcea3f-a86b-45cd-9046-fbcd89239238" controls preload="metadata" width="760"></video><br/><em>Recorded run: deploy pipeline, build, scan, plan, approval, apply.</em></p>
 
 I treat agent evaluation as a signal. I path filtered it to the agent code. It scores correctness and relevance with the judge named above. It blocks no merge.
 
-<p align="center"><video src="https://github.com/user-attachments/assets/498e66d6-90ce-434f-a84d-58ac30bfe413" controls preload="metadata" width="760"></video><br/><em>Recorded run: agent evaluation workflow against the golden dataset.</em></p>
+<p align="center"><video src="https://github.com/user-attachments/assets/7dd24bf9-3d30-4d1c-a60e-586269ca2f42" controls preload="metadata" width="760"></video><br/><em>Recorded run: agent evaluation workflow against the golden dataset.</em></p>
 
 I left the test frame as it recorded itself. Frame 1 is a terminal crop from a recorded run showing 1,584 passed. Frame 2 shows the frontend run at 82 suites and 844 tests in frame. For collected counts today, see the tables above. Later runs collected more.
 
