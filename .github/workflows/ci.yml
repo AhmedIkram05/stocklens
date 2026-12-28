@@ -82,7 +82,7 @@ jobs:
           echo "FE_TEST_EXIT=$test_exit" >> "$GITHUB_ENV"
       - name: Verify frontend coverage report exists
         run: test -f frontend/coverage/lcov.info
-      - uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+      - uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         if: always()
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -234,7 +234,7 @@ jobs:
           echo "PYTEST_EXIT=$pytest_exit" >> "$GITHUB_ENV"
       - name: Upload coverage to Codecov
         if: always()
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage/lcov.info
@@ -285,7 +285,7 @@ jobs:
       - name: Verify airflow coverage report exists
         run: test -f airflow/coverage/lcov.info
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./airflow/coverage/lcov.info
@@ -318,7 +318,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Checkov
-        uses: bridgecrewio/checkov-action@172e92467db810283fc976574dcdd08a704bc432 # v12.3151.0
+        uses: bridgecrewio/checkov-action@13f0728da4f4b0f911cd01a766dd929ba15d6604 # v12.3153.0
         with:
           directory: terraform/
       - name: Trivy IaC scan
